@@ -30,9 +30,13 @@ const jsonClient: JsonClient = {
 	},
 };
 
-export const specifiedVersion = (input: string): string | undefined => {
+export const specifiedVersion = (
+	input: string,
+	repository: ReleaseRepository = parseRepository(),
+): string | undefined => {
 	const requested = input.trim();
-	return requested === "" || requested.toLowerCase() === KPRINT.latestVersion ? undefined : requested;
+	if (requested === "" || requested.toLowerCase() === KPRINT.latestVersion) return undefined;
+	return repository.name === KPRINT_REPOSITORY ? requested.replace(/^v(?=\d+\.\d+\.\d+(?:[+-]|$))/u, "") : requested;
 };
 
 const isRelease = (value: unknown): value is Release => {
@@ -56,7 +60,7 @@ export const resolveRelease = async (
 	http: JsonClient = jsonClient,
 	repository: ReleaseRepository = parseRepository(),
 ): Promise<Release> => {
-	const requested = specifiedVersion(input);
+	const requested = specifiedVersion(input, repository);
 	const releasesUrl = `${GITHUB_API.baseUrl}/repos/${repository.name}/releases`;
 	const endpoint = requested === undefined
 		? `${releasesUrl}/${KPRINT.latestVersion}`

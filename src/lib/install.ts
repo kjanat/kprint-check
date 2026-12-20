@@ -28,7 +28,7 @@ export const installKprint = async (
 	platformKey: string;
 }> => {
 	let release: Release | undefined;
-	let version = specifiedVersion(versionInput);
+	let version = specifiedVersion(versionInput, repository);
 	if (version === undefined || (repository.cachePrefix === KPRINT.name && /^\d+\.\d+\.\d+$/u.test(version))) {
 		release = await resolveRelease(version ?? KPRINT.latestVersion, token, undefined, repository);
 		version = release.tag_name;
