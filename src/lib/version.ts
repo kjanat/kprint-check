@@ -2,7 +2,7 @@ import type { OutgoingHttpHeaders } from "node:http";
 
 import { DPRINT } from "#lib/contracts";
 import { GITHUB_API, githubApiHeaders } from "#lib/github";
-import { parseRepository, type ReleaseRepository } from "#lib/repository";
+import { KPRINT_REPOSITORY, parseRepository, type ReleaseRepository } from "#lib/repository";
 
 export interface ReleaseAsset {
 	name: string;
@@ -50,6 +50,9 @@ const isRelease = (value: unknown): value is Release => {
 		);
 };
 
+export const historicalKprintTag = (requested: string, repository: ReleaseRepository): string | undefined =>
+	repository.name === KPRINT_REPOSITORY && /^\d+\.\d+\.\d+$/u.test(requested) ? `${requested}-kjanat` : undefined;
+
 export const resolveRelease = async (
 	input: string,
 	token = "",
@@ -61,7 +64,12 @@ export const resolveRelease = async (
 	const endpoint = requested === undefined
 		? `${releasesUrl}/${DPRINT.latestVersion}`
 		: `${releasesUrl}/tags/${encodeURIComponent(requested)}`;
-	const response = await http.getJson<unknown>(endpoint, githubApiHeaders(token));
+	const headers = githubApiHeaders(token);
+	let response = await http.getJson<unknown>(endpoint, headers);
+	const historicalTag = requested === undefined ? undefined : historicalKprintTag(requested, repository);
+	if (response.statusCode === 404 && historicalTag !== undefined) {
+		response = await http.getJson<unknown>(`${releasesUrl}/tags/${encodeURIComponent(historicalTag)}`, headers);
+	}
 	if (response.statusCode === 404) {
 		throw new Error(
 			requested === undefined

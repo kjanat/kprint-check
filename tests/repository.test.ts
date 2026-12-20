@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { describe, test } from "node:test";
 
@@ -30,6 +31,17 @@ describe("release repository", () => {
 	test("does not collapse distinct repository names into one namespace", () => {
 		assert.notStrictEqual(parseRepository("a-b/c").cacheKey, parseRepository("a/b-c").cacheKey);
 		assert.notStrictEqual(parseRepository("a-b/c_d").cacheKey, parseRepository("a/b-c_d").cacheKey);
+	});
+
+	test("uses separate default cache roots for kprint and upstream dprint", () => {
+		assert.strictEqual(
+			resolvePluginCacheDirectory(parseRepository(), {}).directory,
+			join(homedir(), ".cache", "kprint", "kjanat_kprint"),
+		);
+		assert.strictEqual(
+			resolvePluginCacheDirectory(parseRepository("dprint/dprint"), {}).directory,
+			join(homedir(), ".cache", "dprint", "dprint_dprint"),
+		);
 	});
 
 	test("isolates sequential invocations without nesting and respects a changed cache root", () => {

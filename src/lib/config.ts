@@ -402,7 +402,8 @@ export const computeCacheKey = (
 		hash.update("\0");
 	}
 	const digest = hash.digest("hex");
-	const platformPrefix = `${DPRINT.name}-plugins-v${DPRINT.pluginCacheVersion}-${repository.cacheKey}+${platformKey}`;
+	const platformPrefix =
+		`${repository.cachePrefix}-plugins-v${DPRINT.pluginCacheVersion}-${repository.cacheKey}+${platformKey}`;
 	const prefix = `${platformPrefix}-${dprintVersion}`;
 
 	return {

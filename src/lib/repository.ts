@@ -10,9 +10,10 @@ export const PLUGIN_CACHE_ENVIRONMENT = {
 export interface ReleaseRepository {
 	readonly name: string;
 	readonly cacheKey: string;
+	readonly cachePrefix: "kprint" | "dprint";
 }
 
-const KPRINT_REPOSITORY = "kjanat/kprint";
+export const KPRINT_REPOSITORY = "kjanat/kprint";
 
 export function parseRepository(input = KPRINT_REPOSITORY): ReleaseRepository {
 	const requested = input.trim().toLowerCase();
@@ -20,7 +21,7 @@ export function parseRepository(input = KPRINT_REPOSITORY): ReleaseRepository {
 	if (!/^[a-z\d](?:[a-z\d-]*[a-z\d])?\/[a-z\d][a-z\d._-]*$/u.test(name)) {
 		throw new Error(`Invalid repository: ${input}. Expected owner/repo.`);
 	}
-	return { name, cacheKey: name.replace("/", "_") };
+	return { name, cacheKey: name.replace("/", "_"), cachePrefix: name === KPRINT_REPOSITORY ? "kprint" : "dprint" };
 }
 
 /** Keep the user's cache root while avoiding nesting across action invocations. */
@@ -32,6 +33,6 @@ export function resolvePluginCacheDirectory(
 	const inheritedRoot = configured !== undefined && configured === environment[PLUGIN_CACHE_ENVIRONMENT.path]
 		? environment[PLUGIN_CACHE_ENVIRONMENT.root]
 		: undefined;
-	const root = inheritedRoot ?? configured ?? join(homedir(), ".cache", "dprint");
+	const root = inheritedRoot ?? configured ?? join(homedir(), ".cache", repository.cachePrefix);
 	return { root, directory: join(root, repository.cacheKey) };
 }

@@ -15,9 +15,10 @@ import { resolveRuntimePlatform, selectReleaseAsset } from "#lib/platform";
 import { parseRepository, type ReleaseRepository } from "#lib/repository";
 import { cacheToolDirectory, downloadTool, extractZip, findTool } from "#lib/tool";
 import type { Release, ReleaseAsset } from "#lib/version";
-import { resolveRelease, specifiedVersion } from "#lib/version";
+import { historicalKprintTag, resolveRelease, specifiedVersion } from "#lib/version";
 
-const installDir = (): string => env[ENVIRONMENT.dprintInstallDirectory] ?? join(homedir(), `.${DPRINT.name}`);
+const installDir = (repository: ReleaseRepository): string =>
+	env[ENVIRONMENT.dprintInstallDirectory] ?? join(homedir(), `.${repository.cachePrefix}`);
 
 export const installFormatter = async (
 	versionInput: string,
@@ -32,8 +33,8 @@ export const installFormatter = async (
 }> => {
 	let release: Release | undefined;
 	let version = specifiedVersion(versionInput);
-	if (version === undefined) {
-		release = await resolveRelease(DPRINT.latestVersion, token, undefined, repository);
+	if (version === undefined || historicalKprintTag(version, repository) !== undefined) {
+		release = await resolveRelease(version ?? DPRINT.latestVersion, token, undefined, repository);
 		version = release.tag_name;
 	}
 	info(`Resolved ${repository.name} release: ${version}`);
@@ -48,7 +49,7 @@ export const installFormatter = async (
 	const tagKey = createHash(DPRINT.sha256Algorithm).update(version).digest("hex");
 
 	if (cacheEnabled) {
-		const cachedDir = findTool(`${DPRINT.name}-${repository.cacheKey}`, tagKey, target.cacheKey);
+		const cachedDir = findTool(`${repository.cachePrefix}-${repository.cacheKey}`, tagKey, target.cacheKey);
 		debug(`Tool-cache lookup for ${repository.name} ${version} (${target.cacheKey}): ${cachedDir || "miss"}`);
 		const cachedBinary = cachedDir === "" ? undefined : findBinary(cachedDir, extension);
 		if (cachedBinary !== undefined) {
@@ -57,14 +58,16 @@ export const installFormatter = async (
 		}
 	}
 
-	const binDir = join(installDir(), "bin", repository.cacheKey, target.cacheKey, tagKey);
+	const binDir = join(installDir(repository), "bin", repository.cacheKey, target.cacheKey, tagKey);
 	const binaryKey =
-		`${DPRINT.name}-bin-v${DPRINT.binaryCacheVersion}-${repository.cacheKey}+${target.cacheKey}-${tagKey}`;
+		`${repository.cachePrefix}-bin-v${DPRINT.binaryCacheVersion}-${repository.cacheKey}+${target.cacheKey}-${tagKey}`;
 	const useActionsCache = cacheEnabled && isCacheAvailable();
 	debug(`Binary install directory: ${binDir}`);
 	debug(`Binary cache key: ${binaryKey}; Actions cache enabled: ${useActionsCache}`);
 
-	if (cacheEnabled && !useActionsCache) info("GitHub Actions cache is unavailable; downloading from the release directly");
+	if (cacheEnabled && !useActionsCache) {
+		info("GitHub Actions cache is unavailable; downloading from the release directly");
+	}
 	if (useActionsCache) {
 		try {
 			const hitKey = await restoreCache([binDir], binaryKey);
@@ -110,7 +113,7 @@ export const installFormatter = async (
 	const dprintPath = join(binDir, `${DPRINT.name}${extension}`);
 	if (dprintPath !== binaryPath) await cp(extractedBinary, dprintPath);
 	if (cacheEnabled) {
-		await cacheToolDirectory(binDir, `${DPRINT.name}-${repository.cacheKey}`, tagKey, target.cacheKey);
+		await cacheToolDirectory(binDir, `${repository.cachePrefix}-${repository.cacheKey}`, tagKey, target.cacheKey);
 		debug(`Stored ${repository.name} ${version} in tool-cache for ${target.cacheKey}`);
 	}
 

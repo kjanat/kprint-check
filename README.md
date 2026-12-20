@@ -101,9 +101,9 @@ Releases come from `kjanat/kprint` by default. To install upstream dprint:
 ```
 
 `repository` accepts a GitHub `owner/repo`. Binary and plugin caches, tool-cache entries, and installation paths are
-scoped to that repository. The legacy name `kjanat/dprint` resolves to `kjanat/kprint`. The repository must publish compatible kprint or historical dprint ZIP assets and SHA-256 digests or `SHASUMS256.txt`.
+scoped to that repository. The default kprint plugin cache is under `~/.cache/kprint` and binaries under `~/.kprint`; upstream dprint retains its own cache paths. The legacy name `kjanat/dprint` resolves to `kjanat/kprint`. The repository must publish compatible kprint or historical dprint ZIP assets and SHA-256 digests or `SHASUMS256.txt`.
 `kprint-version` accepts an exact release tag, including fork and prerelease tags, without rewriting it. `latest`
-selects the repository's latest stable release. `dprint-version` is a deprecated alias; if both inputs are set, `kprint-version` wins.
+selects the repository's latest stable release. For kprint, a bare version such as `0.58.0` tries the exact tag first, then the historical `0.58.0-kjanat` tag if the exact tag does not exist. `dprint-version` is a deprecated alias; if both inputs are set, `kprint-version` wins.
 
 By default, the action discovers the latest kprint release and selects the published ZIP matching the runner. To use a
 specific release:
@@ -166,7 +166,7 @@ E.g. to only check changed files:
 
 | Input            | Default         | Description                                           |
 | ---------------- | --------------- | ----------------------------------------------------- |
-| `kprint-version` | latest          | kprint release tag to install                      |
+| `kprint-version` | latest          | kprint release tag to install                         |
 | `repository`     | `kjanat/kprint` | GitHub repository containing dprint releases          |
 | `token`          | `github.token`  | Used for release metadata and optional PR reviews     |
 | `cache`          | `true`          | Cache the plugin store (`DPRINT_CACHE_DIR`)           |
