@@ -132,14 +132,22 @@ export const run = async (): Promise<void> => {
 		);
 		const cacheAvailable = cacheEnabled && isCacheAvailable();
 		let config: ConfigGraph | undefined;
+		let configRoots: readonly string[] = [];
 		if (!installOnly || cacheAvailable) {
 			const isKprint = /^kprint(?:\.exe)?$/iu.test(basename(location));
-			const configRoots = await findConfigFiles(configPathInput || undefined, isKprint);
+			configRoots = await findConfigFiles(configPathInput || undefined, isKprint);
 			if (configPathInput !== "" && configRoots.length === 0) {
 				throw new Error("config-path did not match any kprint configuration");
 			}
-			if (configRoots.length !== 0) {
-				config = await resolveConfigGraph(configRoots);
+			if (configRoots.length !== 0 && (!isKprint || cacheAvailable)) {
+				try {
+					config = await resolveConfigGraph(configRoots);
+				} catch (error) {
+					if (!isKprint) throw error;
+					warning(`Could not resolve configs for the plugin cache. ${describeError(error)}`);
+				}
+			}
+			if (!isKprint && config !== undefined) {
 				preparedConfig = await prepareConfigRoots(config);
 				if (preparedConfig.materialized) {
 					info("Materialized remote kprint configuration locally for process-plugin compatibility");
@@ -147,18 +155,18 @@ export const run = async (): Promise<void> => {
 			}
 		}
 
-		if (cacheAvailable) {
+		if (cacheAvailable && (config !== undefined || configRoots.length === 0)) {
 			await restorePluginCache(
 				cacheDir,
 				version,
 				platformKey,
 				location,
 				config,
-				preparedConfig?.roots ?? [],
+				preparedConfig?.roots ?? configRoots,
 				debugEnabled,
 				repository,
 			);
-		} else if (cacheEnabled) info("GitHub Actions cache is unavailable. Skipping plugin cache.");
+		} else if (cacheEnabled && !cacheAvailable) info("GitHub Actions cache is unavailable. Skipping plugin cache.");
 
 		if (!installOnly) {
 			debug("Running kprint check");
@@ -170,7 +178,7 @@ export const run = async (): Promise<void> => {
 			}
 			const checkRoots = configPathInput === "" && preparedConfig?.materialized !== true
 				? [""]
-				: (preparedConfig?.roots ?? []);
+				: (preparedConfig?.roots ?? configRoots);
 			const diffs: FormattingDiff[] = [];
 			const pendingAnnotations: Array<
 				{ message: string; properties: NonNullable<Parameters<typeof annotateError>[1]> }

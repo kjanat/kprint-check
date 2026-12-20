@@ -27,7 +27,7 @@ test("main controls plugin and binary cache operations independently", async t =
 	const installations: boolean[] = [];
 	const versions: string[] = [];
 	const restores: string[] = [];
-	const warmups: string[] = [];
+	const warmups: Array<readonly string[]> = [];
 	const actionsMock = {
 		cache: false,
 		exports: {
@@ -72,8 +72,8 @@ test("main controls plugin and binary cache operations independently", async t =
 	const warmupMock = {
 		cache: false,
 		exports: {
-			warmupPlugins: async (path: string) => {
-				warmups.push(path);
+			warmupPlugins: async (_path: string, configs: readonly string[]) => {
+				warmups.push(configs);
 				return true;
 			},
 		},
@@ -117,4 +117,17 @@ test("main controls plugin and binary cache operations independently", async t =
 		assert.strictEqual(restores.length, expectedPlugin ? 1 : 0);
 		assert.strictEqual(warmups.length, expectedPlugin ? 1 : 0);
 	}
+
+	const url = "https://example.test/configs/kprint.json";
+	inputs[ACTION_INPUT.configPath] = url;
+	inputs[ACTION_INPUT.cache] = "true";
+	const fetch = t.mock.method(
+		globalThis,
+		"fetch",
+		async () => Response.json({ plugins: ["npm:@dprint/json@0.28.3"], toml: { configFile: "tombi.toml" } }),
+	);
+	warmups.length = 0;
+	await run();
+	assert.equal(fetch.mock.callCount(), 1);
+	assert.deepEqual(warmups, [[url]]);
 });
