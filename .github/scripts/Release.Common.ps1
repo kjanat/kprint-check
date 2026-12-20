@@ -370,7 +370,7 @@ function Format-ReleaseReadme {
 		-SourceSha $SourceSha `
 		-ReleasePath $ReleasePath
 	$lines = @"
-# kprint check $Version
+# kprint/check $Version
 
 This is the generated JavaScript Action package for [$Version]($RepositoryUrl/releases/tag/$Version). It was built from source commit [``$shortSourceSha``]($RepositoryUrl/commit/$SourceSha).
 
