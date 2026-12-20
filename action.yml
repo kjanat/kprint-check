@@ -11,7 +11,9 @@ inputs:
   kprint-version:
     description: "Exact formatter release tag (e.g. 0.70.0), or latest (the default)"
     required: false
-    default: ""
+    default: "latest"
+    example:
+      - "0.70.0"
   dprint-version:
     description: "Deprecated alias for kprint-version"
     required: false
