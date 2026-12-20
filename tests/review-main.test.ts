@@ -56,7 +56,7 @@ test("main gates review flags by binary capabilities and preserves formatting st
 		exports: {
 			installFormatter: async () => ({
 				version: "test",
-				location: "/tools/dprint",
+				location: "/tools/kprint",
 				platformKey: "test",
 				cacheHit: false,
 			}),
