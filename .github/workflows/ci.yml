@@ -99,7 +99,7 @@ jobs:
         run: '[IO.File]::WriteAllText((Join-Path $PWD "poorly-formatted.json"), $env:BAD_JSON)'
       - id: dprint
         uses: ./
-        with: { install-only: true, cache: false }
+        with: { repository: kjanat/dprint, install-only: true, cache: false }
       - name: Use installed dprint
         env:
           BAD_JSON: '{"a": 1, "b": 2}'
@@ -114,6 +114,8 @@ jobs:
           if (-not (Test-Path -LiteralPath $outputs.location)) { throw "Missing dprint binary" }
           $installedVersion = ((dprint --version) -split '\s+')[-1]
           if ($outputs.version -ne $installedVersion)          { throw "Wrong latest dprint version" }
+          $kprintVersion = ((kprint --version) -split '\s+')[-1]
+          if ($outputs.version -ne $kprintVersion)             { throw "Wrong latest kprint version" }
           dprint fmt poorly-formatted.json
           dprint check poorly-formatted.json
 

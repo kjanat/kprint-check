@@ -39,12 +39,12 @@ test("installs each repository and exact tag independently, then reuses its own 
 	t.mock.method(globalThis, "fetch", async (input: string | URL | Request) => {
 		const url = String(input);
 		requests.push(url);
-		const match = url.match(/^https:\/\/api\.github\.com\/repos\/([^/]+\/[^/]+)\/releases\/tags\/(.+)$/u);
+		const match = url.match(/^https:\/\/api\.github\.com\/repos\/([^/]+\/[^/]+)\/releases\/(?:latest|tags\/(.+))$/u);
 		const repository = match?.[1];
-		const tag = match?.[2];
-		assert.ok(repository !== undefined && tag !== undefined);
-		// the fork's releases have kprint's ZIPs and dprint's, upstream's only dprint's
-		const binaries = repository === "dprint/dprint" ? ["dprint"] : ["dprint", "kprint"];
+		const tag = match?.[2] ?? "0.70.0";
+		assert.ok(repository !== undefined);
+		// Kprint 0.70.0 publishes no dprint-named ZIPs.
+		const binaries = repository === "dprint/dprint" ? ["dprint"] : ["kprint"];
 		return Response.json({
 			tag_name: decodeURIComponent(tag),
 			assets: binaries.map(binary => ({
@@ -79,7 +79,7 @@ test("installs each repository and exact tag independently, then reuses its own 
 	t.mock.module("#lib/tool", toolMock);
 	const { installDprint } = await import("#lib/install");
 	const tag = "v0.56.1-fork.1";
-	const fork = await installDprint(tag, true, "");
+	const fork = await installDprint(tag, true, "", parseRepository("kjanat/dprint"));
 	const upstream = await installDprint(tag, true, "", parseRepository("dprint/dprint"));
 	const caseTag = await installDprint(tag.toUpperCase(), true, "");
 	const slashTag = await installDprint("fork/preview+1", true, "");
@@ -113,4 +113,12 @@ test("installs each repository and exact tag independently, then reuses its own 
 	const uncached = await installDprint(tag, false, "");
 	assert.strictEqual(uncached.cacheHit, false);
 	assert.strictEqual(downloads.length, 5);
+
+	const latest = await installDprint("latest", false, "", parseRepository("kjanat/dprint"));
+	assert.ok(latest.location.endsWith(`kprint${extension}`));
+	assert.strictEqual(requests.at(-1), "https://api.github.com/repos/kjanat/kprint/releases/latest");
+	assert.strictEqual(
+		downloads.at(-1),
+		`https://github.com/kjanat/kprint/releases/download/0.70.0/kprint-${target.cacheKey}.zip`,
+	);
 });

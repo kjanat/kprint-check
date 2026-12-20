@@ -5,7 +5,7 @@ description: "Install dprint with caching, then check source formatting"
 author: "kjanat"
 inputs:
   repository:
-    description: "GitHub repository containing dprint releases (owner/repo)"
+    description: "GitHub repository containing formatter releases (defaults to kjanat/kprint; kjanat/dprint selects the same source)"
     required: false
     default: "kjanat/kprint"
   dprint-version:

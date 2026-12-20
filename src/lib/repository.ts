@@ -12,8 +12,11 @@ export interface ReleaseRepository {
 	readonly cacheKey: string;
 }
 
-export function parseRepository(input = "kjanat/kprint"): ReleaseRepository {
-	const name = input.trim().toLowerCase() || "kjanat/kprint";
+const KPRINT_REPOSITORY = "kjanat/kprint";
+
+export function parseRepository(input = KPRINT_REPOSITORY): ReleaseRepository {
+	const requested = input.trim().toLowerCase();
+	const name = requested === "" || requested === "kjanat/dprint" ? KPRINT_REPOSITORY : requested;
 	if (!/^[a-z\d](?:[a-z\d-]*[a-z\d])?\/[a-z\d][a-z\d._-]*$/u.test(name)) {
 		throw new Error(`Invalid repository: ${input}. Expected owner/repo.`);
 	}

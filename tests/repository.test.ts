@@ -8,6 +8,7 @@ describe("release repository", () => {
 	test("defaults to the fork and normalizes GitHub casing", () => {
 		assert.strictEqual(parseRepository().name, "kjanat/kprint");
 		assert.strictEqual(parseRepository(" ").name, "kjanat/kprint");
+		assert.deepStrictEqual(parseRepository(" KJANAT/Dprint "), parseRepository("kjanat/kprint"));
 		assert.deepStrictEqual(parseRepository(" DPRINT/Dprint "), parseRepository("dprint/dprint"));
 	});
 
