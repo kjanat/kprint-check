@@ -89,7 +89,7 @@ const uniqueDiffs = (diffs: readonly FormattingDiff[]): FormattingDiff[] => {
 	return [...files.values()].filter(diff => diff !== null);
 };
 
-/** Review publication is best effort and never changes the kprint exit status. */
+/** Review publication is best effort and never changes the formatter's exit status. */
 export const postFormattingReview = async (
 	diffs: readonly FormattingDiff[],
 	options: ReviewOptions,
@@ -209,6 +209,7 @@ export const postFormattingReview = async (
 		const summary = `${
 			new Set(diffs.map(diff => diff.file)).size
 		} file(s) need formatting. ${comments.length} suggestion(s).`
+			+ "\n\nRun `kprint fmt` to apply all formatting changes."
 			+ (covered.length === 0 ? "" : `\n\n${covered.length} suggestion(s) already exist in active review threads.`)
 			+ (omitted === 0
 				? ""

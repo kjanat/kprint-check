@@ -163,10 +163,15 @@ export const findConfigFiles = async (customPath?: string, kprint = true): Promi
 		exclude: [join(workspace, "**", "node_modules", "**"), join(workspace, "**", ".git", "**")],
 	}))).sort();
 
+	if (!kprint) {
+		const root = DPRINT_CONFIG_NAMES.map(name => join(workspace, name)).find(path => matches.includes(path));
+		return root === undefined ? matches : [root, ...matches.filter(path => path !== root)];
+	}
+
 	const configs = new Map<string, { path: string; priority: number }>();
 	for (const path of matches) {
 		const parent = dirname(path);
-		const inDotConfig = kprint && basename(parent) === ".config";
+		const inDotConfig = basename(parent) === ".config";
 		const project = inDotConfig ? dirname(parent) : parent;
 		const name = inDotConfig ? `.config/${basename(path)}` : basename(path);
 		const priority = configNames.indexOf(name);

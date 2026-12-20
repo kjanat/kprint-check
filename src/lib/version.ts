@@ -50,9 +50,6 @@ const isRelease = (value: unknown): value is Release => {
 		);
 };
 
-export const historicalKprintTag = (requested: string, repository: ReleaseRepository): string | undefined =>
-	repository.name === KPRINT_REPOSITORY && /^\d+\.\d+\.\d+$/u.test(requested) ? `${requested}-kjanat` : undefined;
-
 export const resolveRelease = async (
 	input: string,
 	token = "",
@@ -66,9 +63,11 @@ export const resolveRelease = async (
 		: `${releasesUrl}/tags/${encodeURIComponent(requested)}`;
 	const headers = githubApiHeaders(token);
 	let response = await http.getJson<unknown>(endpoint, headers);
-	const historicalTag = requested === undefined ? undefined : historicalKprintTag(requested, repository);
-	if (response.statusCode === 404 && historicalTag !== undefined) {
-		response = await http.getJson<unknown>(`${releasesUrl}/tags/${encodeURIComponent(historicalTag)}`, headers);
+	if (
+		response.statusCode === 404 && requested !== undefined && repository.name === KPRINT_REPOSITORY
+		&& /^\d+\.\d+\.\d+$/u.test(requested)
+	) {
+		response = await http.getJson<unknown>(`${endpoint}-kjanat`, headers);
 	}
 	if (response.statusCode === 404) {
 		throw new Error(

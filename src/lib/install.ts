@@ -14,11 +14,7 @@ import { execFileAsync } from "#lib/exec";
 import { resolveRuntimePlatform, selectReleaseAsset } from "#lib/platform";
 import { parseRepository, type ReleaseRepository } from "#lib/repository";
 import { cacheToolDirectory, downloadTool, extractZip, findTool } from "#lib/tool";
-import type { Release, ReleaseAsset } from "#lib/version";
-import { historicalKprintTag, resolveRelease, specifiedVersion } from "#lib/version";
-
-const installDir = (repository: ReleaseRepository): string =>
-	env[ENVIRONMENT.dprintInstallDirectory] ?? join(homedir(), `.${repository.cachePrefix}`);
+import { type Release, type ReleaseAsset, resolveRelease, specifiedVersion } from "#lib/version";
 
 export const installKprint = async (
 	versionInput: string,
@@ -33,7 +29,7 @@ export const installKprint = async (
 }> => {
 	let release: Release | undefined;
 	let version = specifiedVersion(versionInput);
-	if (version === undefined || historicalKprintTag(version, repository) !== undefined) {
+	if (version === undefined || (repository.cachePrefix === KPRINT.name && /^\d+\.\d+\.\d+$/u.test(version))) {
 		release = await resolveRelease(version ?? KPRINT.latestVersion, token, undefined, repository);
 		version = release.tag_name;
 	}
@@ -58,21 +54,22 @@ export const installKprint = async (
 		}
 	}
 
-	const binDir = join(installDir(repository), "bin", repository.cacheKey, target.cacheKey, tagKey);
+	const installDir = env[ENVIRONMENT.dprintInstallDirectory] ?? join(homedir(), `.${repository.cachePrefix}`);
+	const binDir = join(installDir, "bin", repository.cacheKey, target.cacheKey, tagKey);
 	const binaryKey =
 		`${repository.cachePrefix}-bin-v${KPRINT.binaryCacheVersion}-${repository.cacheKey}+${target.cacheKey}-${tagKey}`;
 	const useActionsCache = cacheEnabled && isCacheAvailable();
 	debug(`Binary install directory: ${binDir}`);
-	debug(`Binary cache key: ${binaryKey}; Actions cache enabled: ${useActionsCache}`);
+	debug(`Binary cache key: ${binaryKey}. Actions cache enabled: ${useActionsCache}`);
 
 	if (cacheEnabled && !useActionsCache) {
-		info("GitHub Actions cache is unavailable; downloading kprint directly");
+		info("GitHub Actions cache is unavailable. Downloading kprint directly.");
 	}
 	if (useActionsCache) {
 		try {
 			const hitKey = await restoreCache([binDir], binaryKey);
 			const restoredBinary = hitKey === undefined ? undefined : findBinary(binDir, extension);
-			debug(`Binary cache restore result: ${hitKey ?? "miss"}; binary: ${restoredBinary ?? "none"}`);
+			debug(`Binary cache restore result: ${hitKey ?? "miss"}. Binary: ${restoredBinary ?? "none"}`);
 			if (restoredBinary !== undefined) {
 				info(`Cache hit: kprint ${version} from actions/cache`);
 				return await finalize(restoredBinary, true, target.cacheKey);
@@ -92,7 +89,7 @@ export const installKprint = async (
 	}
 	info(`Selected release asset: ${asset.name}`);
 	const expectedChecksum = await resolveReleaseAssetChecksum(version, asset, release.assets);
-	info(`Downloading ${asset.name} from ${repository.name} ${version}`);
+	info(`Downloading kprint ${version}`);
 	const zipPath = await downloadTool(asset.browser_download_url);
 	await verifyReleaseAsset(zipPath, asset, expectedChecksum);
 	info(`Verified SHA-256 checksum for ${asset.name}`);
@@ -141,6 +138,6 @@ const finalize = async (
 	setOutput(ACTION_OUTPUT.version, version);
 	setOutput(ACTION_OUTPUT.location, binaryPath);
 	setOutput(ACTION_OUTPUT.cacheHit, cacheHit);
-	info(`${basename(binaryPath)} ${version} ready at ${binaryPath}`);
+	info(`kprint ${version} ready at ${binaryPath}`);
 	return { version, location: binaryPath, cacheHit, platformKey };
 };

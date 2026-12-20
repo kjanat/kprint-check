@@ -1,4 +1,4 @@
-# kprint check
+# kprint check action
 
 Install kprint and check formatting in GitHub Actions. Formatting failures appear as file annotations.
 

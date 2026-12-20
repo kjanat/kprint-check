@@ -1,11 +1,11 @@
 # yaml-language-server: $schema=https://www.schemastore.org/github-action.json
 ---
 name: "kprint-check-action"
-description: "Install kprint and check formatting"
+description: "Install kprint with caching, then check source formatting"
 author: "kjanat"
 inputs:
   repository:
-    description: "GitHub repository containing kprint releases"
+    description: "GitHub repository containing kprint releases (owner/repo)"
     required: false
     default: "kjanat/kprint"
   kprint-version:
@@ -48,7 +48,7 @@ inputs:
     required: false
     default: "false"
   args:
-    description: "Additional arguments for kprint check"
+    description: "Additional arguments to pass to kprint check"
     required: false
     default: ""
 outputs:

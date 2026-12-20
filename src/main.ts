@@ -51,7 +51,7 @@ const restorePluginCache = async (
 ): Promise<void> => {
 	debug(`Discovered ${configRoots.length} kprint config root(s)`);
 	if (config === undefined) {
-		info("No kprint config found; skipping plugin cache");
+		info("No kprint config found. Skipping plugin cache.");
 		return;
 	}
 
@@ -158,14 +158,14 @@ export const run = async (): Promise<void> => {
 				debugEnabled,
 				repository,
 			);
-		} else if (cacheEnabled) info("GitHub Actions cache is unavailable; skipping plugin cache");
+		} else if (cacheEnabled) info("GitHub Actions cache is unavailable. Skipping plugin cache.");
 
 		if (!installOnly) {
 			debug("Running kprint check");
 			const reviewSupported = reviewEnabled && await supportsReviewDiffs(location);
 			if (reviewEnabled && !reviewSupported) {
 				warning(
-					"Formatting review skipped: installed kprint does not advertise JSON unified diffs; using regular check annotations",
+					"Formatting review skipped: installed kprint does not advertise JSON unified diffs. Using regular check annotations.",
 				);
 			}
 			const checkRoots = configPathInput === "" && preparedConfig?.materialized !== true
@@ -208,7 +208,7 @@ export const run = async (): Promise<void> => {
 					}
 				}
 			}
-		} else info("kprint installed; check skipped because install-only is true");
+		} else info("kprint installed. Check skipped because install-only is true.");
 	} catch (error) {
 		if (isFormattingFailure(error)) process.exitCode = 1;
 		else setFailed(describeError(error));

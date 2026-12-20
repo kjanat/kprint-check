@@ -250,18 +250,18 @@ test("annotates captured formatting failures from stdout and preserves both outp
 		{ maxBuffer: 64 * 1024 * 1024 },
 	]);
 	assert.strictEqual(annotate.mock.callCount(), 3);
-	assert.deepStrictEqual(annotate.mock.calls[0]?.arguments, ["File is not formatted.", {
+	assert.deepStrictEqual(annotate.mock.calls[0]?.arguments, ["File is not formatted. Run kprint fmt to fix.", {
 		endLine: 6,
 		file: "markdown.md",
 		line: 3,
 		title: "kprint check",
 	}]);
-	assert.deepStrictEqual(annotate.mock.calls[1]?.arguments, ["File is not formatted.", {
+	assert.deepStrictEqual(annotate.mock.calls[1]?.arguments, ["File is not formatted. Run kprint fmt to fix.", {
 		file: "powershell.ps1",
 		line: 1,
 		title: "kprint check",
 	}]);
-	assert.deepStrictEqual(annotate.mock.calls[2]?.arguments, ["File is not formatted.", {
+	assert.deepStrictEqual(annotate.mock.calls[2]?.arguments, ["File is not formatted. Run kprint fmt to fix.", {
 		endLine: 3,
 		file: "typescript.ts",
 		line: 1,

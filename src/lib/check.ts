@@ -30,7 +30,7 @@ type Execute = (commandLine: string, args: string[], options: { maxBuffer: numbe
 type Annotate = (message: string, properties: CheckAnnotation & { title: string }) => void;
 
 const CHECK_MAX_BUFFER = 64 * 1024 * 1024;
-const ANNOTATION_MESSAGE = "File is not formatted.";
+const ANNOTATION_MESSAGE = "File is not formatted. Run kprint fmt to fix.";
 const ANNOTATION_TITLE = "kprint check";
 const formattingFailures = new WeakSet<object>();
 
@@ -196,7 +196,7 @@ export const checkFormatting = async (
 	const jsonOutput = options.onDiffs !== undefined || args.includes("--json");
 	if (options.onDiffs !== undefined) {
 		if (args.includes(KPRINT.command.listDifferent)) {
-			throw new Error("review cannot be combined with --list-different; suggestions require diffs");
+			throw new Error("review cannot be combined with --list-different. Suggestions require diffs.");
 		}
 		// Own output flags so user arguments cannot switch the review parser to pretty diffs.
 		for (let index = 0; index < args.length;) {
