@@ -17,7 +17,7 @@ interface ThreadVariables {
 
 type Query = (query: string, variables: ThreadVariables) => Promise<unknown>;
 
-const THREAD_QUERY = `query DprintReviewThreads($owner: String!, $name: String!, $number: Int!, $cursor: String) {
+const THREAD_QUERY = `query KprintReviewThreads($owner: String!, $name: String!, $number: Int!, $cursor: String) {
   viewer { login }
   repository(owner: $owner, name: $name) {
     pullRequest(number: $number) {

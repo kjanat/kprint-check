@@ -5,8 +5,8 @@ import { join } from "node:path";
 import { describe, test } from "node:test";
 
 import { checksumFromManifest, resolveReleaseAssetChecksum, verifyReleaseAsset } from "#lib/checksum";
-import { DPRINT } from "#lib/contracts";
-import { releaseAsset, TEST_DPRINT_ASSET, TEST_DPRINT_VERSION, useTestContext } from "#test/helpers";
+import { KPRINT } from "#lib/contracts";
+import { releaseAsset, TEST_KPRINT_ASSET, TEST_KPRINT_VERSION, useTestContext } from "#test/helpers";
 
 const context = useTestContext();
 
@@ -23,7 +23,7 @@ describe("checksumFromManifest", () => {
 		{
 			name: "different asset",
 			manifest: `${hash}  dprint-x86_64.zip\n`,
-			assetName: TEST_DPRINT_ASSET,
+			assetName: TEST_KPRINT_ASSET,
 			expected: undefined,
 		},
 	];
@@ -37,43 +37,43 @@ describe("checksumFromManifest", () => {
 
 describe("verifyReleaseAsset", () => {
 	test("uses the digest supplied by GitHub for current release assets", async t => {
-		const directory = await context.temporaryDirectory("dprint-checksum-");
-		const archive = join(directory, TEST_DPRINT_ASSET);
+		const directory = await context.temporaryDirectory("kprint-checksum-");
+		const archive = join(directory, TEST_KPRINT_ASSET);
 		await writeFile(archive, "verified archive");
-		const digest = createHash(DPRINT.sha256Algorithm).update("verified archive").digest("hex");
-		const asset = releaseAsset(TEST_DPRINT_ASSET, `${DPRINT.sha256Algorithm}:${digest}`);
+		const digest = createHash(KPRINT.sha256Algorithm).update("verified archive").digest("hex");
+		const asset = releaseAsset(TEST_KPRINT_ASSET, `${KPRINT.sha256Algorithm}:${digest}`);
 		const download = t.mock.fn(async () => {
 			throw new Error("checksum manifest should not be downloaded");
 		});
 
-		const expected = await resolveReleaseAssetChecksum(TEST_DPRINT_VERSION, asset, [asset], download);
+		const expected = await resolveReleaseAssetChecksum(TEST_KPRINT_VERSION, asset, [asset], download);
 		await assert.doesNotReject(verifyReleaseAsset(archive, asset, expected));
 		assert.strictEqual(download.mock.callCount(), 0);
 	});
 
 	test("rejects a mismatched GitHub digest", async () => {
-		const directory = await context.temporaryDirectory("dprint-checksum-");
-		const archive = join(directory, TEST_DPRINT_ASSET);
+		const directory = await context.temporaryDirectory("kprint-checksum-");
+		const archive = join(directory, TEST_KPRINT_ASSET);
 		await writeFile(archive, "unverified archive");
 		const expectedChecksum = "0".repeat(64);
-		const actualChecksum = createHash(DPRINT.sha256Algorithm).update("unverified archive").digest("hex");
-		const asset = releaseAsset(TEST_DPRINT_ASSET, `${DPRINT.sha256Algorithm}:${expectedChecksum}`);
+		const actualChecksum = createHash(KPRINT.sha256Algorithm).update("unverified archive").digest("hex");
+		const asset = releaseAsset(TEST_KPRINT_ASSET, `${KPRINT.sha256Algorithm}:${expectedChecksum}`);
 
-		const expected = await resolveReleaseAssetChecksum(TEST_DPRINT_VERSION, asset, [asset]);
+		const expected = await resolveReleaseAssetChecksum(TEST_KPRINT_VERSION, asset, [asset]);
 		await assert.rejects(verifyReleaseAsset(archive, asset, expected), {
-			message: `SHA-256 mismatch for ${TEST_DPRINT_ASSET}: expected ${expectedChecksum}, got ${actualChecksum}`,
+			message: `SHA-256 mismatch for ${TEST_KPRINT_ASSET}: expected ${expectedChecksum}, got ${actualChecksum}`,
 		});
 	});
 
 	test("downloads the checksum manifest for older release assets", async t => {
-		const directory = await context.temporaryDirectory("dprint-checksum-");
-		const archive = join(directory, TEST_DPRINT_ASSET);
-		const manifest = join(directory, DPRINT.checksumAsset);
+		const directory = await context.temporaryDirectory("kprint-checksum-");
+		const archive = join(directory, TEST_KPRINT_ASSET);
+		const manifest = join(directory, KPRINT.checksumAsset);
 		await writeFile(archive, "older archive");
-		const digest = createHash(DPRINT.sha256Algorithm).update("older archive").digest("hex");
-		await writeFile(manifest, `${digest}  ${TEST_DPRINT_ASSET}\n`);
-		const asset = releaseAsset(TEST_DPRINT_ASSET);
-		const checksumAsset = releaseAsset(DPRINT.checksumAsset);
+		const digest = createHash(KPRINT.sha256Algorithm).update("older archive").digest("hex");
+		await writeFile(manifest, `${digest}  ${TEST_KPRINT_ASSET}\n`);
+		const asset = releaseAsset(TEST_KPRINT_ASSET);
+		const checksumAsset = releaseAsset(KPRINT.checksumAsset);
 		const download = t.mock.fn(async () => manifest);
 
 		const expected = await resolveReleaseAssetChecksum(
@@ -88,31 +88,31 @@ describe("verifyReleaseAsset", () => {
 	});
 
 	test("rejects unverifiable historical releases before downloading anything", async t => {
-		const asset = releaseAsset(TEST_DPRINT_ASSET);
+		const asset = releaseAsset(TEST_KPRINT_ASSET);
 		const download = t.mock.fn(async () => {
 			throw new Error("download should not run");
 		});
 
 		await assert.rejects(
 			resolveReleaseAssetChecksum("0.13.1", asset, [asset], download),
-			error => error instanceof Error && error.message.includes("dprint 0.13.1 cannot be securely installed"),
+			error => error instanceof Error && error.message.includes("kprint 0.13.1 cannot be securely installed"),
 		);
 		assert.strictEqual(download.mock.callCount(), 0);
 	});
 
 	test("rejects a checksum manifest without the selected asset", async t => {
-		const directory = await context.temporaryDirectory("dprint-checksum-");
-		const manifest = join(directory, DPRINT.checksumAsset);
+		const directory = await context.temporaryDirectory("kprint-checksum-");
+		const manifest = join(directory, KPRINT.checksumAsset);
 		await writeFile(manifest, `${"a".repeat(64)}  another-asset.zip\n`);
-		const asset = releaseAsset(TEST_DPRINT_ASSET);
-		const checksumAsset = releaseAsset(DPRINT.checksumAsset);
+		const asset = releaseAsset(TEST_KPRINT_ASSET);
+		const checksumAsset = releaseAsset(KPRINT.checksumAsset);
 		const download = t.mock.fn(async () => manifest);
 
 		await assert.rejects(
 			resolveReleaseAssetChecksum("0.49.1", asset, [asset, checksumAsset], download),
 			error =>
 				error instanceof Error
-				&& error.message.includes(`${DPRINT.checksumAsset} has no checksum for ${TEST_DPRINT_ASSET}`),
+				&& error.message.includes(`${KPRINT.checksumAsset} has no checksum for ${TEST_KPRINT_ASSET}`),
 		);
 		assert.strictEqual(download.mock.callCount(), 1);
 		assert.deepStrictEqual(download.mock.calls[0]?.arguments, [checksumAsset.browser_download_url]);

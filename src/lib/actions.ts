@@ -32,7 +32,7 @@ const command = (name: string, value: string, properties: Record<string, string>
 const fileCommand = (variable: string, name: string, value: string): boolean => {
 	const path = env[variable];
 	if (path === undefined || path === "") return false;
-	const marker = `dprint_${randomUUID()}`;
+	const marker = `kprint_${randomUUID()}`;
 	if (value.includes(marker)) throw new Error(`Unable to write ${name}: value contains generated delimiter`);
 	appendFileSync(path, `${name}<<${marker}${EOL}${value}${EOL}${marker}${EOL}`, { encoding: "utf8" });
 	return true;

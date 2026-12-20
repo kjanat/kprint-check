@@ -54,11 +54,23 @@ test("main gates review flags by binary capabilities and preserves formatting st
 	const installMock = {
 		cache: false,
 		exports: {
-			installDprint: async () => ({ version: "test", location: "/tools/dprint", platformKey: "test", cacheHit: false }),
+			installKprint: async () => ({
+				version: "test",
+				location: "/tools/kprint",
+				platformKey: "test",
+				cacheHit: false,
+			}),
 		},
 	};
 	t.mock.module("#lib/install", installMock);
-	const configMock = { cache: false, exports: { ...config, findConfigFiles: async () => configRoots } };
+	const configMock = {
+		cache: false,
+		exports: {
+			...config,
+			findConfigFiles: async (value?: string) =>
+				value === "explicit-configs" ? configRoots : await config.findConfigFiles(value),
+		},
+	};
 	t.mock.module("#lib/config", configMock);
 	const execMock = {
 		cache: false,
@@ -144,7 +156,7 @@ test("main gates review flags by binary capabilities and preserves formatting st
 		await run();
 		assert.deepEqual(annotations.map(annotation => annotation.line), [1, 4]); // unavailable coverage retains all annotations
 		annotations.length = 0;
-		const directory = await context.temporaryDirectory("dprint-review-config-");
+		const directory = await context.temporaryDirectory("kprint-review-config-");
 		const first = join(directory, "first.json");
 		const second = join(directory, "second.json");
 		await writeFile(first, "{\"plugins\": []}");
@@ -158,6 +170,19 @@ test("main gates review flags by binary capabilities and preserves formatting st
 		assert.deepEqual(annotations.map(annotation => annotation.line), [1, 4]); // earlier findings still reach workflow annotations
 		assert.deepEqual(failures, ["Broken config"]);
 		assert.equal(process.exitCode, 1);
+		const remote = ["https://example.test/config/one.json", "https://example.test/config/two.json"];
+		inputs["config-path"] = remote.join("\n");
+		inputs.review = "false";
+		clean = true;
+		commands.length = 0;
+		process.exitCode = undefined;
+		const fetch = t.mock.method(globalThis, "fetch", async () => {
+			throw new Error("Remote configuration belongs to kprint when caching is disabled");
+		});
+		await run();
+		assert.equal(fetch.mock.callCount(), 0);
+		assert.deepEqual(commands, remote.map(url => ["check", "--config", url]));
+		assert.equal(process.exitCode, undefined);
 	} finally {
 		process.exitCode = initialExitCode;
 	}

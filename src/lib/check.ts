@@ -3,7 +3,7 @@ import { cwd, env } from "node:process";
 import { stripVTControlCharacters } from "node:util";
 
 import { error as annotateError } from "#lib/actions";
-import { DPRINT, ENVIRONMENT } from "#lib/contracts";
+import { ENVIRONMENT, KPRINT } from "#lib/contracts";
 import { execFileAsync } from "#lib/exec";
 import { createSuggestions, type FormattingDiff, parseFormattingDiffs } from "#lib/suggestions";
 
@@ -30,15 +30,15 @@ type Execute = (commandLine: string, args: string[], options: { maxBuffer: numbe
 type Annotate = (message: string, properties: CheckAnnotation & { title: string }) => void;
 
 const CHECK_MAX_BUFFER = 64 * 1024 * 1024;
-const ANNOTATION_MESSAGE = "File is not formatted. Run dprint fmt to fix.";
-const ANNOTATION_TITLE = "dprint check";
+const ANNOTATION_MESSAGE = "File is not formatted. Run kprint fmt to fix.";
+const ANNOTATION_TITLE = "kprint check";
 const formattingFailures = new WeakSet<object>();
 
 /** Probe the installed binary; fork/backported features cannot be inferred from a version tag. */
 export const supportsReviewDiffs = async (binaryPath: string, execute: Execute = execFileAsync): Promise<boolean> => {
 	try {
 		const result = asOutput(
-			await execute(binaryPath, [DPRINT.command.check, "--help"], { maxBuffer: CHECK_MAX_BUFFER }),
+			await execute(binaryPath, [KPRINT.command.check, "--help"], { maxBuffer: CHECK_MAX_BUFFER }),
 		);
 		const help = outputText(result.stdout);
 		return /(?:^|\n)\s+--json(?:\s|$)/u.test(help)
@@ -111,10 +111,10 @@ const exitCode = (error: unknown): number | string | undefined => {
 };
 
 const isCheckFailure = (error: unknown): error is object =>
-	typeof error === "object" && error !== null && Number(exitCode(error)) === DPRINT.checkFailureExitCode;
+	typeof error === "object" && error !== null && Number(exitCode(error)) === KPRINT.checkFailureExitCode;
 
 const listDifferent = async (binaryPath: string, args: string[], execute: Execute): Promise<ExecutionOutput> => {
-	const listArgs = args.includes(DPRINT.command.listDifferent) ? args : [...args, DPRINT.command.listDifferent];
+	const listArgs = args.includes(KPRINT.command.listDifferent) ? args : [...args, KPRINT.command.listDifferent];
 	try {
 		return asOutput(
 			await execute(binaryPath, listArgs, {
@@ -176,11 +176,11 @@ export const parseArgs = (input: string): string[] => {
 };
 
 export const buildCheckArgs = (configPath: string, additionalArgs: string, debug = false): string[] => {
-	const args: string[] = [DPRINT.command.check];
-	if (configPath !== "") args.push(DPRINT.command.config, configPath);
+	const args: string[] = [KPRINT.command.check];
+	if (configPath !== "") args.push(KPRINT.command.config, configPath);
 	if (additionalArgs.trim() !== "") args.push(...parseArgs(additionalArgs));
-	if (debug && !args.some(arg => arg === DPRINT.command.logLevel || arg.startsWith(`${DPRINT.command.logLevel}=`))) {
-		args.push(DPRINT.command.logLevel, DPRINT.logLevel.debug);
+	if (debug && !args.some(arg => arg === KPRINT.command.logLevel || arg.startsWith(`${KPRINT.command.logLevel}=`))) {
+		args.push(KPRINT.command.logLevel, KPRINT.logLevel.debug);
 	}
 	return args;
 };
@@ -195,8 +195,8 @@ export const checkFormatting = async (
 	const args = buildCheckArgs(configPath, additionalArgs, debug);
 	const jsonOutput = options.onDiffs !== undefined || args.includes("--json");
 	if (options.onDiffs !== undefined) {
-		if (args.includes(DPRINT.command.listDifferent)) {
-			throw new Error("review cannot be combined with --list-different; suggestions require diffs");
+		if (args.includes(KPRINT.command.listDifferent)) {
+			throw new Error("review cannot be combined with --list-different. Suggestions require diffs.");
 		}
 		// Own output flags so user arguments cannot switch the review parser to pretty diffs.
 		for (let index = 0; index < args.length;) {

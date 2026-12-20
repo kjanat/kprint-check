@@ -3,12 +3,14 @@ import { test } from "node:test";
 
 import { resolveRuntimePlatform, selectReleaseAsset } from "#lib/platform";
 import type { ReleaseAsset } from "#lib/version";
+import kprintHistory from "#test/fixtures/kprint-release-assets.json" with { type: "json" };
 import releaseHistory from "#test/fixtures/release-assets.json" with { type: "json" };
 
 const targetForAsset = async (assetName: string) => {
-	const match = /^dprint-(?<architecture>x86_64|aarch64|riscv64gc|loongarch64|powerpc64le)-(?<platform>.+)\.zip$/u.exec(
-		assetName,
-	);
+	const match =
+		/^(?:dprint|kprint)-(?<architecture>x86_64|aarch64|riscv64gc|loongarch64|powerpc64le)-(?<platform>.+)\.zip$/u.exec(
+			assetName,
+		);
 	if (match === null) return undefined;
 
 	const architecture = match.groups?.architecture;
@@ -23,6 +25,7 @@ const targetForAsset = async (assetName: string) => {
 
 	if (platform === "apple-darwin") return await resolveRuntimePlatform({ os: "darwin", cpu, byteOrder });
 	if (platform === "pc-windows-msvc") return await resolveRuntimePlatform({ os: "win32", cpu, byteOrder });
+	if (platform === "unknown-freebsd") return await resolveRuntimePlatform({ os: "freebsd", cpu, byteOrder });
 	if (platform === "linux-android") return await resolveRuntimePlatform({ os: "android", cpu, byteOrder });
 	if (platform === "unknown-linux-gnu") {
 		return await resolveRuntimePlatform({ os: "linux", cpu, libc: "gnu", byteOrder });
@@ -63,4 +66,24 @@ test("selects every historical dprint release ZIP", async () => {
 
 	assert.ok(checked > 0);
 	assert.deepStrictEqual(failures, []);
+});
+
+test("selects an exact target across the published kprint asset naming eras", async () => {
+	for (const { tags, assets: names } of kprintHistory.releases) {
+		const assets: ReleaseAsset[] = names.map(name => ({
+			name,
+			browser_download_url: "",
+			digest: null,
+		}));
+		const targets = new Set(
+			names.filter(name => name.endsWith(".zip")).map(name => name.replace(/^(?:dprint|kprint)-/u, "")),
+		);
+		for (const target of targets) {
+			const kprint = `kprint-${target}`;
+			const expected = names.includes(kprint) ? kprint : `dprint-${target}`;
+			const runtime = await targetForAsset(expected);
+			assert.ok(runtime, `${tags.join(", ")}: unrecognized asset ${expected}`);
+			assert.equal(selectReleaseAsset(assets, runtime).name, expected, `${tags.join(", ")}: ${target}`);
+		}
+	}
 });

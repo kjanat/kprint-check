@@ -12,14 +12,14 @@ import {
 	prepareConfigRoots,
 	resolveConfigGraph,
 } from "#lib/config";
-import { DPRINT, ENVIRONMENT } from "#lib/contracts";
+import { ENVIRONMENT, KPRINT } from "#lib/contracts";
 import { parseRepository } from "#lib/repository";
-import { TEST_DPRINT_VERSION, TEST_GNU_PLATFORM, useTestContext } from "#test/helpers";
+import { TEST_GNU_PLATFORM, TEST_KPRINT_VERSION, useTestContext } from "#test/helpers";
 
 const context = useTestContext();
 
 const workspace = async (): Promise<string> => {
-	const path = await context.temporaryDirectory("dprint-check-");
+	const path = await context.temporaryDirectory("kprint-check-");
 	context.setEnvironment(ENVIRONMENT.githubWorkspace, path);
 	return path;
 };
@@ -77,9 +77,26 @@ describe("findConfigFiles", () => {
 			await writeFile(join(root, name), name.endsWith(".toml") ? "plugins = []" : "{}");
 		}
 		for (const name of names) {
-			assert.strictEqual((await findConfigFiles())[0], join(root, name));
+			assert.strictEqual((await findConfigFiles(undefined, false))[0], join(root, name));
 			await rm(join(root, name));
 		}
+	});
+
+	test("finds kprint and .config files while keeping upstream dprint discovery separate", async () => {
+		const root = await workspace();
+		const kprintConfig = join(root, "kprint.toml");
+		const dprintConfig = join(root, "dprint.json");
+		const dotConfig = join(root, ".config", "kprint.toml");
+		await mkdir(dirname(dotConfig));
+		await writeFile(dotConfig, "plugins = []");
+		await writeFile(kprintConfig, "plugins = []");
+		await writeFile(dprintConfig, "{}");
+		assert.deepEqual(await findConfigFiles(), [kprintConfig]);
+		assert.deepEqual(await findConfigFiles(undefined, false), [dprintConfig]);
+		await rm(kprintConfig);
+		assert.deepEqual(await findConfigFiles(), [dprintConfig]);
+		await rm(dprintConfig);
+		assert.deepEqual(await findConfigFiles(), [dotConfig]);
 	});
 
 	test("resolves a custom config path from the workspace", async () => {
@@ -132,8 +149,8 @@ describe("resolveConfigGraph", () => {
 			await writeFile(child, "[typescript]\nlineWidth = 120");
 			const changed = await resolveConfigGraph([toml]);
 			assert.notStrictEqual(
-				computeCacheKey(graph, TEST_DPRINT_VERSION, TEST_GNU_PLATFORM).primaryKey,
-				computeCacheKey(changed, TEST_DPRINT_VERSION, TEST_GNU_PLATFORM).primaryKey,
+				computeCacheKey(graph, TEST_KPRINT_VERSION, TEST_GNU_PLATFORM).primaryKey,
+				computeCacheKey(changed, TEST_KPRINT_VERSION, TEST_GNU_PLATFORM).primaryKey,
 			);
 		});
 	}
@@ -174,7 +191,7 @@ describe("resolveConfigGraph", () => {
 			await assert.rejects(
 				resolveConfigGraph([path]),
 				includesMessage(
-					content === "plugins = [" ? "Failed parsing dprint config" : "Invalid extends",
+					content === "plugins = [" ? "Failed parsing kprint config" : "Invalid extends",
 				),
 			);
 		});
@@ -284,11 +301,11 @@ describe("resolveConfigGraph", () => {
 		await writeFile(first, `{ "extends": "./second.json" }`);
 		await writeFile(second, `{ "extends": "./first.json" }`);
 
-		await assert.rejects(resolveConfigGraph([first]), includesMessage("Circular dprint config extends detected"));
+		await assert.rejects(resolveConfigGraph([first]), includesMessage("Circular kprint config extends detected"));
 	});
 
 	const rejections = [
-		["malformed JSONC", "{", "Failed parsing dprint config"],
+		["malformed JSONC", "{", "Failed parsing kprint config"],
 		["an unterminated block comment", "{/*", "unterminated block comment"],
 		["a non-object config", "[]", "expected an object"],
 		["a non-string extends entry", `{ "extends": [1] }`, "expected a string or an array of strings"],
@@ -312,7 +329,7 @@ describe("resolveConfigGraph", () => {
 
 		await assert.rejects(
 			resolveConfigGraph([remote], { fetch }),
-			includesMessage("Cannot use ${configDir} in remote dprint config"),
+			includesMessage("Cannot use ${configDir} in remote kprint config"),
 		);
 	});
 
@@ -321,7 +338,7 @@ describe("resolveConfigGraph", () => {
 		const remote = "https://example.com/missing.json";
 
 		await assert.rejects(resolveConfigGraph([remote], { fetch: fetchConfigs(t, {}) }), {
-			message: `Failed downloading dprint config ${remote}: HTTP 404`,
+			message: `Failed downloading kprint config ${remote}: HTTP 404`,
 		});
 	});
 
@@ -340,8 +357,8 @@ describe("computeCacheKey", () => {
 		const path = join(root, "dprint.json");
 		await writeFile(path, "{}");
 		const graph = await resolveConfigGraph([path]);
-		const fork = computeCacheKey(graph, TEST_DPRINT_VERSION, TEST_GNU_PLATFORM, parseRepository());
-		const upstream = computeCacheKey(graph, TEST_DPRINT_VERSION, TEST_GNU_PLATFORM, parseRepository("dprint/dprint"));
+		const fork = computeCacheKey(graph, TEST_KPRINT_VERSION, TEST_GNU_PLATFORM, parseRepository());
+		const upstream = computeCacheKey(graph, TEST_KPRINT_VERSION, TEST_GNU_PLATFORM, parseRepository("dprint/dprint"));
 		assert.notStrictEqual(fork.primaryKey, upstream.primaryKey);
 		for (const prefix of upstream.restoreKeys) assert.ok(!fork.primaryKey.startsWith(prefix));
 		for (const prefix of fork.restoreKeys) assert.ok(!upstream.primaryKey.startsWith(prefix));
@@ -351,14 +368,14 @@ describe("computeCacheKey", () => {
 		const config = join(root, "dprint.json");
 		await writeFile(config, `{"plugins":[]}`);
 		const firstGraph = await resolveConfigGraph([config]);
-		const first = computeCacheKey(firstGraph, TEST_DPRINT_VERSION, TEST_GNU_PLATFORM);
-		const repeated = computeCacheKey(firstGraph, TEST_DPRINT_VERSION, TEST_GNU_PLATFORM);
+		const first = computeCacheKey(firstGraph, TEST_KPRINT_VERSION, TEST_GNU_PLATFORM);
+		const repeated = computeCacheKey(firstGraph, TEST_KPRINT_VERSION, TEST_GNU_PLATFORM);
 		assert.deepStrictEqual(repeated, first);
 
 		await writeFile(config, `{"plugins":["json"]}`);
 		const changedGraph = await resolveConfigGraph([config]);
 		assert.notStrictEqual(
-			computeCacheKey(changedGraph, TEST_DPRINT_VERSION, TEST_GNU_PLATFORM).primaryKey,
+			computeCacheKey(changedGraph, TEST_KPRINT_VERSION, TEST_GNU_PLATFORM).primaryKey,
 			first.primaryKey,
 		);
 	});
@@ -376,8 +393,8 @@ describe("computeCacheKey", () => {
 		});
 
 		assert.notStrictEqual(
-			computeCacheKey(changedGraph, TEST_DPRINT_VERSION, TEST_GNU_PLATFORM).primaryKey,
-			computeCacheKey(firstGraph, TEST_DPRINT_VERSION, TEST_GNU_PLATFORM).primaryKey,
+			computeCacheKey(changedGraph, TEST_KPRINT_VERSION, TEST_GNU_PLATFORM).primaryKey,
+			computeCacheKey(firstGraph, TEST_KPRINT_VERSION, TEST_GNU_PLATFORM).primaryKey,
 		);
 	});
 
@@ -388,10 +405,10 @@ describe("computeCacheKey", () => {
 			await writeFile(config, "{}");
 			const graph = await resolveConfigGraph([config]);
 
-			const result = computeCacheKey(graph, TEST_DPRINT_VERSION, platformKey);
-			const platformPrefix = `${DPRINT.name}-plugins-v${DPRINT.pluginCacheVersion}-kjanat_kprint+${platformKey}`;
-			assert.ok(result.primaryKey.startsWith(`${platformPrefix}-${TEST_DPRINT_VERSION}-`));
-			assert.deepStrictEqual(result.restoreKeys, [`${platformPrefix}-${TEST_DPRINT_VERSION}-`, `${platformPrefix}-`]);
+			const result = computeCacheKey(graph, TEST_KPRINT_VERSION, platformKey);
+			const platformPrefix = `kprint-plugins-v${KPRINT.pluginCacheVersion}-kjanat_kprint+${platformKey}`;
+			assert.ok(result.primaryKey.startsWith(`${platformPrefix}-${TEST_KPRINT_VERSION}-`));
+			assert.deepStrictEqual(result.restoreKeys, [`${platformPrefix}-${TEST_KPRINT_VERSION}-`, `${platformPrefix}-`]);
 		});
 	}
 
@@ -403,8 +420,8 @@ describe("computeCacheKey", () => {
 		const backwards = await resolveConfigGraph(configs.toReversed());
 
 		assert.deepStrictEqual(
-			computeCacheKey(forwards, TEST_DPRINT_VERSION, TEST_GNU_PLATFORM),
-			computeCacheKey(backwards, TEST_DPRINT_VERSION, TEST_GNU_PLATFORM),
+			computeCacheKey(forwards, TEST_KPRINT_VERSION, TEST_GNU_PLATFORM),
+			computeCacheKey(backwards, TEST_KPRINT_VERSION, TEST_GNU_PLATFORM),
 		);
 	});
 });
@@ -435,7 +452,7 @@ test("materializes and cleans a remote process-plugin graph in the workspace", a
 		if (typeof rootExtends !== "string") throw new Error("Missing extends in the prepared config root");
 		generatedPaths.push(rootExtends);
 		assert.strictEqual(dirname(rootExtends), root);
-		assert.deepStrictEqual(rootContents["excludes"], ["**/.dprint-check-*.json"]);
+		assert.deepStrictEqual(rootContents["excludes"], ["**/.kprint-check-*.json"]);
 		const processContents = await readJsonObject(rootExtends);
 		const exec = processContents["exec"];
 		if (!isRecord(exec)) throw new Error("Missing exec in the prepared process config");
@@ -464,7 +481,7 @@ test("appends the generated-config exclude to existing root excludes", async t =
 		const preparedRoot = prepared.roots[0];
 		if (preparedRoot === undefined) throw new Error("Missing prepared config root");
 		const contents = await readJsonObject(preparedRoot);
-		assert.deepStrictEqual(contents["excludes"], ["dist", "**/.dprint-check-*.json"]);
+		assert.deepStrictEqual(contents["excludes"], ["dist", "**/.kprint-check-*.json"]);
 	} finally {
 		await prepared.cleanup();
 	}
@@ -492,7 +509,7 @@ test("materializes and cleans remote TOML process-plugin configurations", async 
 		assert.deepStrictEqual(contents["plugins"], ["https://example.com/exec.json"]);
 		assert.deepStrictEqual(contents["typescript"], { lineWidth: 120 });
 		assert.deepStrictEqual(contents["exec"], { cwd: "${configDir}", commands: [{ command: "test" }] });
-		assert.deepStrictEqual(contents["excludes"], ["dist", "**/.dprint-check-*.json"]);
+		assert.deepStrictEqual(contents["excludes"], ["dist", "**/.kprint-check-*.json"]);
 		const inherited = contents["extends"];
 		assert.ok(typeof inherited === "string");
 		generated.push(inherited);

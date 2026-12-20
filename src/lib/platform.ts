@@ -1,7 +1,8 @@
 import { family, GLIBC, MUSL } from "detect-libc";
 import { arch, endianness, platform } from "node:os";
 
-import { DPRINT, RUNTIME_OS } from "#lib/contracts";
+import { info } from "#lib/actions";
+import { KPRINT, RUNTIME_OS } from "#lib/contracts";
 import type { ReleaseAsset } from "#lib/version";
 
 type Libc = "gnu" | "musl";
@@ -35,6 +36,7 @@ const platformNames = (os: string, libc?: Libc): string[] => {
 	if (os === RUNTIME_OS.windows) return ["pc-windows-msvc"];
 	if (os === RUNTIME_OS.macos) return ["apple-darwin"];
 	if (os === RUNTIME_OS.android) return ["linux-android"];
+	if (os === RUNTIME_OS.freebsd) return ["unknown-freebsd"];
 	if (os === RUNTIME_OS.linux && libc !== undefined) return [`unknown-linux-${libc}`];
 	return [];
 };
@@ -59,18 +61,15 @@ export const resolveRuntimePlatform = async (options: RuntimePlatformOptions = {
 export const selectReleaseAsset = (assets: readonly ReleaseAsset[], target: RuntimePlatform): ReleaseAsset => {
 	const architectures = architectureNames(target.cpu, target.byteOrder);
 	const platforms = platformNames(target.os, target.libc);
-	const candidates = DPRINT.binaryNames.flatMap(binary =>
+	const candidates = KPRINT.binaryNames.flatMap(binary =>
 		architectures.flatMap(architecture =>
 			platforms.map(targetPlatform => `${binary}-${architecture}-${targetPlatform}.zip`)
 		)
 	);
-	const asset = candidates.map(name => assets.find(candidate => candidate.name === name)).find(Boolean);
-	if (asset !== undefined) return asset;
-
-	const published = assets.filter(candidate => candidate.name.endsWith(".zip")).map(candidate => candidate.name).sort();
-	throw new Error(
-		`No dprint release asset matches ${target.os}-${target.cpu}. Tried: ${
-			candidates.join(", ") || "none"
-		}. Published ZIPs: ${published.join(", ") || "none"}`,
-	);
+	for (const name of candidates) {
+		info(`Looking for release asset: ${name}`);
+		const asset = assets.find(candidate => candidate.name === name);
+		if (asset !== undefined) return asset;
+	}
+	throw new Error(`No kprint release asset matches ${target.os}-${target.cpu}`);
 };

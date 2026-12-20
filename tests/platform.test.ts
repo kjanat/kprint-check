@@ -1,5 +1,6 @@
 import { GLIBC, MUSL } from "detect-libc";
 import assert from "node:assert/strict";
+import { stdout } from "node:process";
 import { describe, test } from "node:test";
 
 import { resolveRuntimePlatform, selectReleaseAsset } from "#lib/platform";
@@ -121,11 +122,24 @@ describe("selectReleaseAsset", () => {
 		assert.strictEqual(selectReleaseAsset(both, target).name, "kprint-x86_64-pc-windows-msvc.zip");
 	});
 
-	test("reports attempted and published assets when no match exists", async () => {
-		const target = await resolveRuntimePlatform({ os: "freebsd", cpu: "x64" });
-		const published = releaseAssets.filter(asset => asset.name.endsWith(".zip")).map(asset => asset.name).sort();
+	test("logs candidates in order and stops at the first match", async t => {
+		const target = await resolveRuntimePlatform({ os: "win32", cpu: "x64" });
+		const current = "kprint-x86_64-pc-windows-msvc.zip";
+		const legacy = "dprint-x86_64-pc-windows-msvc.zip";
+		const write = t.mock.method(stdout, "write", () => true);
+		assert.equal(selectReleaseAsset(assets(legacy, current), target).name, current);
+		assert.equal(selectReleaseAsset(assets(legacy), target).name, legacy);
+		assert.deepEqual(write.mock.calls.map(call => String(call.arguments[0]).trim()), [
+			`Looking for release asset: ${current}`,
+			`Looking for release asset: ${current}`,
+			`Looking for release asset: ${legacy}`,
+		]);
+	});
+
+	test("reports an unsupported target", async () => {
+		const target = await resolveRuntimePlatform({ os: "sunos", cpu: "x64" });
 		assert.throws(() => selectReleaseAsset(releaseAssets, target), {
-			message: `No dprint release asset matches freebsd-x64. Tried: none. Published ZIPs: ${published.join(", ")}`,
+			message: "No kprint release asset matches sunos-x64",
 		});
 	});
 });

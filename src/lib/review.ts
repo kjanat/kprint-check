@@ -209,7 +209,7 @@ export const postFormattingReview = async (
 		const summary = `${
 			new Set(diffs.map(diff => diff.file)).size
 		} file(s) need formatting. ${comments.length} suggestion(s).`
-			+ "\n\nRun `dprint fmt` to apply all formatting changes."
+			+ "\n\nRun `kprint fmt` to apply all formatting changes."
 			+ (covered.length === 0 ? "" : `\n\n${covered.length} suggestion(s) already exist in active review threads.`)
 			+ (omitted === 0
 				? ""

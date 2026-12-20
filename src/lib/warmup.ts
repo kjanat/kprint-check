@@ -3,7 +3,7 @@ import { cwd, env } from "node:process";
 
 import { info, warning } from "#lib/actions";
 import { isRemoteConfig } from "#lib/config";
-import { DPRINT, ENVIRONMENT } from "#lib/contracts";
+import { ENVIRONMENT, KPRINT } from "#lib/contracts";
 import { describeError } from "#lib/error";
 import { execFileAsync } from "#lib/exec";
 
@@ -34,8 +34,8 @@ const warmupConfig = async (
 	debug: boolean,
 	execute: Execute,
 ): Promise<boolean> => {
-	const args = [DPRINT.command.warmup, DPRINT.command.config, configPath];
-	if (debug) args.push(DPRINT.command.logLevel, DPRINT.logLevel.debug);
+	const args = [KPRINT.command.warmup, KPRINT.command.config, configPath];
+	if (debug) args.push(KPRINT.command.logLevel, KPRINT.logLevel.debug);
 	for (let attempt = 1; attempt <= WARMUP_ATTEMPTS; attempt++) {
 		try {
 			await execute(binaryPath, args, {

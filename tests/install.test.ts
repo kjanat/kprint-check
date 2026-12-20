@@ -16,7 +16,7 @@ import { useTestContext } from "#test/helpers";
 const context = useTestContext();
 
 test("installs each repository and exact tag independently, then reuses its own tool-cache", async t => {
-	const root = await context.temporaryDirectory("dprint-check-install-");
+	const root = await context.temporaryDirectory("kprint-check-install-");
 	context.setEnvironment(ENVIRONMENT.runnerToolCache, join(root, "tool-cache"));
 	context.setEnvironment(ENVIRONMENT.dprintInstallDirectory, join(root, "install"));
 	context.setEnvironment(ENVIRONMENT.actionsResultsUrl, undefined);
@@ -39,12 +39,11 @@ test("installs each repository and exact tag independently, then reuses its own 
 	t.mock.method(globalThis, "fetch", async (input: string | URL | Request) => {
 		const url = String(input);
 		requests.push(url);
-		const match = url.match(/^https:\/\/api\.github\.com\/repos\/([^/]+\/[^/]+)\/releases\/tags\/(.+)$/u);
+		const match = url.match(/^https:\/\/api\.github\.com\/repos\/([^/]+\/[^/]+)\/releases\/(?:latest|tags\/(.+))$/u);
 		const repository = match?.[1];
-		const tag = match?.[2];
-		assert.ok(repository !== undefined && tag !== undefined);
-		// the fork's releases have kprint's ZIPs and dprint's, upstream's only dprint's
-		const binaries = repository === "dprint/dprint" ? ["dprint"] : ["dprint", "kprint"];
+		const tag = match?.[2] ?? "0.70.0";
+		assert.ok(repository !== undefined);
+		const binaries = repository === "dprint/dprint" ? ["dprint"] : ["kprint"];
 		return Response.json({
 			tag_name: decodeURIComponent(tag),
 			assets: binaries.map(binary => ({
@@ -62,7 +61,12 @@ test("installs each repository and exact tag independently, then reuses its own 
 	t.mock.module("#lib/actions", actionsMock);
 	const execMock = {
 		cache: false,
-		exports: { execFileAsync: async () => ({ stdout: "dprint 0.56.1\n", stderr: "" }) },
+		exports: {
+			execFileAsync: async () => ({
+				stdout: downloads.at(-1)?.includes("/0.70.0/") ? "kprint 0.70.0\n" : "dprint 0.56.1\n",
+				stderr: "",
+			}),
+		},
 	};
 	t.mock.module("#lib/exec", execMock);
 	const toolMock = {
@@ -77,17 +81,18 @@ test("installs each repository and exact tag independently, then reuses its own 
 		},
 	};
 	t.mock.module("#lib/tool", toolMock);
-	const { installDprint } = await import("#lib/install");
-	const tag = "v0.56.1-fork.1";
-	const fork = await installDprint(tag, true, "");
-	const upstream = await installDprint(tag, true, "", parseRepository("dprint/dprint"));
-	const caseTag = await installDprint(tag.toUpperCase(), true, "");
-	const slashTag = await installDprint("fork/preview+1", true, "");
+	const { installKprint } = await import("#lib/install");
+	const tag = "0.56.1-fork.1";
+	const prefixedTag = `v${tag}`;
+	const fork = await installKprint(prefixedTag, true, "", parseRepository("kjanat/dprint"));
+	const upstream = await installKprint(prefixedTag, true, "", parseRepository("dprint/dprint"));
+	const caseTag = await installKprint(tag.toUpperCase(), true, "");
+	const slashTag = await installKprint("fork/preview+1", true, "");
 	for (const installed of [fork, upstream, caseTag, slashTag]) assert.strictEqual(installed.cacheHit, false);
 	assert.strictEqual(new Set([fork.location, upstream.location, caseTag.location, slashTag.location]).size, 4);
 	assert.deepStrictEqual(downloads, [
 		`https://github.com/kjanat/kprint/releases/download/${tag}/kprint-${target.cacheKey}.zip`,
-		`https://github.com/dprint/dprint/releases/download/${tag}/dprint-${target.cacheKey}.zip`,
+		`https://github.com/dprint/dprint/releases/download/${prefixedTag}/dprint-${target.cacheKey}.zip`,
 		`https://github.com/kjanat/kprint/releases/download/${tag.toUpperCase()}/kprint-${target.cacheKey}.zip`,
 		`https://github.com/kjanat/kprint/releases/download/fork%2Fpreview%2B1/kprint-${target.cacheKey}.zip`,
 	]);
@@ -97,20 +102,30 @@ test("installs each repository and exact tag independently, then reuses its own 
 	assert.ok(upstream.location.endsWith(binaryName));
 	assert.strictEqual(existsSync(join(dirname(upstream.location), `kprint${extension}`)), false);
 	for (
-		const { repository, requested } of [
-			{ repository: "kjanat/kprint", requested: tag },
-			{ repository: "dprint/dprint", requested: tag },
-			{ repository: "kjanat/kprint", requested: tag.toUpperCase() },
-			{ repository: "kjanat/kprint", requested: "fork/preview+1" },
-		]
+		const [requested, repository] of [
+			[tag, "kjanat/kprint"],
+			[prefixedTag, "dprint/dprint"],
+			[tag.toUpperCase(), "kjanat/kprint"],
+			["fork/preview+1", "kjanat/kprint"],
+		] as const
 	) {
-		const cached = await installDprint(requested, true, "", parseRepository(repository));
+		const cached = await installKprint(requested, true, "", parseRepository(repository));
 		assert.strictEqual(cached.cacheHit, true);
 		assert.strictEqual(await readFile(cached.location, "utf8"), "test binary");
 	}
 	assert.strictEqual(downloads.length, 4);
 	assert.strictEqual(requests.length, 4);
-	const uncached = await installDprint(tag, false, "");
+	const uncached = await installKprint(tag, false, "");
 	assert.strictEqual(uncached.cacheHit, false);
 	assert.strictEqual(downloads.length, 5);
+
+	const latest = await installKprint("latest", false, "", parseRepository("kjanat/dprint"));
+	assert.strictEqual(latest.version, "0.70.0");
+	assert.ok(latest.location.endsWith(`kprint${extension}`));
+	assert.strictEqual(await readFile(join(dirname(latest.location), binaryName), "utf8"), "test binary");
+	assert.strictEqual(requests.at(-1), "https://api.github.com/repos/kjanat/kprint/releases/latest");
+	assert.strictEqual(
+		downloads.at(-1),
+		`https://github.com/kjanat/kprint/releases/download/0.70.0/kprint-${target.cacheKey}.zip`,
+	);
 });

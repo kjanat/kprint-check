@@ -1,15 +1,15 @@
 import { createHash, randomUUID } from "node:crypto";
 import { glob, readFile, rm, writeFile } from "node:fs/promises";
-import { dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { cwd, env } from "node:process";
 import { fileURLToPath, URL } from "node:url";
 
-import { DPRINT, ENVIRONMENT } from "#lib/contracts";
+import { ENVIRONMENT, KPRINT } from "#lib/contracts";
 import { requestWithRetry, type RetryTransportOptions } from "#lib/http";
 import { parseRepository, type ReleaseRepository } from "#lib/repository";
 import { parseTomlConfig } from "#lib/toml";
 
-const CONFIG_NAMES = [
+const DPRINT_CONFIG_NAMES = [
 	"dprint.json",
 	"dprint.jsonc",
 	".dprint.json",
@@ -17,7 +17,27 @@ const CONFIG_NAMES = [
 	"dprint.toml",
 	".dprint.toml",
 ] as const;
-const GENERATED_CONFIG_PREFIX = ".dprint-check-";
+const KPRINT_CONFIG_NAMES = [
+	"kprint.toml",
+	".kprint.toml",
+	"kprint.json",
+	"kprint.jsonc",
+	".kprint.json",
+	".kprint.jsonc",
+	"dprint.toml",
+	".dprint.toml",
+	"dprint.json",
+	"dprint.jsonc",
+	".dprint.json",
+	".dprint.jsonc",
+	".config/kprint.toml",
+	".config/kprint.json",
+	".config/kprint.jsonc",
+	".config/dprint.toml",
+	".config/dprint.json",
+	".config/dprint.jsonc",
+] as const;
+const GENERATED_CONFIG_PREFIX = ".kprint-check-";
 const GENERATED_CONFIG_EXCLUDE = `**/${GENERATED_CONFIG_PREFIX}*.json`;
 const MAX_REDIRECTS = 10;
 
@@ -84,7 +104,7 @@ const normalizeJsonc = (content: string, source: string): string => {
 			continue;
 		} else if (character === "/" && content[index + 1] === "*") {
 			const end = content.indexOf("*/", index + 2);
-			if (end < 0) throw new Error(`Failed parsing dprint config ${source}: unterminated block comment`);
+			if (end < 0) throw new Error(`Failed parsing kprint config ${source}: unterminated block comment`);
 			result += " ";
 			index = end + 1;
 			continue;
@@ -126,7 +146,7 @@ const normalizeRoot = (value: string): string => {
 	return resolve(workspacePath(), value);
 };
 
-export const findConfigFiles = async (customPath?: string): Promise<string[]> => {
+export const findConfigFiles = async (customPath?: string, kprint = true): Promise<string[]> => {
 	const workspace = workspacePath();
 	if (customPath !== undefined && customPath.trim() !== "") {
 		const matches: string[] = [];
@@ -138,18 +158,31 @@ export const findConfigFiles = async (customPath?: string): Promise<string[]> =>
 		return [...new Set(matches)];
 	}
 
-	const matches = (await Array.fromAsync(glob(CONFIG_NAMES.map(name => join(workspace, "**", name)), {
+	const configNames: readonly string[] = kprint ? KPRINT_CONFIG_NAMES : DPRINT_CONFIG_NAMES;
+	const matches = (await Array.fromAsync(glob(configNames.map(name => join(workspace, "**", name)), {
 		exclude: [join(workspace, "**", "node_modules", "**"), join(workspace, "**", ".git", "**")],
 	}))).sort();
 
-	for (const name of CONFIG_NAMES) {
-		const rootCandidate = join(workspace, name);
-		if (matches.includes(rootCandidate)) {
-			return [rootCandidate, ...matches.filter(match => match !== rootCandidate)];
-		}
+	if (!kprint) {
+		const root = DPRINT_CONFIG_NAMES.map(name => join(workspace, name)).find(path => matches.includes(path));
+		return root === undefined ? matches : [root, ...matches.filter(path => path !== root)];
 	}
 
-	return matches;
+	const configs = new Map<string, { path: string; priority: number }>();
+	for (const path of matches) {
+		const parent = dirname(path);
+		const inDotConfig = basename(parent) === ".config";
+		const project = inDotConfig ? dirname(parent) : parent;
+		const name = inDotConfig ? `.config/${basename(path)}` : basename(path);
+		const priority = configNames.indexOf(name);
+		if (priority === -1) continue;
+		const existing = configs.get(project);
+		if (existing === undefined || priority < existing.priority) configs.set(project, { path, priority });
+	}
+	const root = configs.get(workspace);
+	configs.delete(workspace);
+	const nested = [...configs.values()].map(config => config.path);
+	return root === undefined ? nested : [root.path, ...nested];
 };
 
 const configObject = (content: string, source: string): Record<string, unknown> => {
@@ -162,13 +195,13 @@ const configObject = (content: string, source: string): Record<string, unknown> 
 			|| (extension !== ".json" && extension !== ".jsonc" && firstToken !== undefined && firstToken !== "{");
 		config = toml ? parseTomlConfig(text) : JSON.parse(normalizeJsonc(text, source));
 	} catch (error) {
-		if (error instanceof Error && error.message.startsWith("Failed parsing dprint config")) throw error;
+		if (error instanceof Error && error.message.startsWith("Failed parsing kprint config")) throw error;
 		throw new Error(
-			`Failed parsing dprint config ${source}: ${error instanceof Error ? error.message : String(error)}`,
+			`Failed parsing kprint config ${source}: ${error instanceof Error ? error.message : String(error)}`,
 		);
 	}
 	if (!isConfigObject(config)) {
-		throw new Error(`Failed parsing dprint config ${source}: expected an object`);
+		throw new Error(`Failed parsing kprint config ${source}: expected an object`);
 	}
 	return config;
 };
@@ -181,22 +214,22 @@ const configExtends = (content: string, source: string): string[] => {
 	if (value === undefined) return [];
 	if (typeof value === "string") return [value];
 	if (Array.isArray(value) && value.every(item => typeof item === "string")) return value;
-	throw new Error(`Invalid extends in dprint config ${source}: expected a string or an array of strings`);
+	throw new Error(`Invalid extends in kprint config ${source}: expected a string or an array of strings`);
 };
 
 const configDirectory = (source: string, template: string): string => {
-	if (isRemoteConfig(source)) throw new Error(`Cannot use \${${template}} in remote dprint config ${source}`);
+	if (isRemoteConfig(source)) throw new Error(`Cannot use \${${template}} in remote kprint config ${source}`);
 	return dirname(source);
 };
 
 const expandConfigReference = (value: string, current: string, origin: string): string => {
-	const escapedOpen = "\0dprint-escaped-template\0";
+	const escapedOpen = "\0kprint-escaped-template\0";
 	let expanded = value.replaceAll("\\${", escapedOpen);
 	expanded = expanded.replace(/\$\{([^}]*)\}/gu, (_match, template: string) => {
 		if (template === "") return "${}";
 		if (template === "configDir") return configDirectory(current, template);
 		if (template === "originConfigDir") return configDirectory(origin, template);
-		throw new Error(`Unknown template literal \${${template}} in dprint config ${current}`);
+		throw new Error(`Unknown template literal \${${template}} in kprint config ${current}`);
 	});
 	return expanded.replaceAll(escapedOpen, "${");
 };
@@ -229,10 +262,10 @@ const loadRemoteConfig = async (source: string, options: RetryTransportOptions):
 			current = new URL(location, current);
 			continue;
 		}
-		if (!response.ok) throw new Error(`Failed downloading dprint config ${current.href}: HTTP ${response.status}`);
+		if (!response.ok) throw new Error(`Failed downloading kprint config ${current.href}: HTTP ${response.status}`);
 		return { content: await response.text(), remote: true, source: current.href };
 	}
-	throw new Error(`Too many redirects while downloading dprint config ${source}`);
+	throw new Error(`Too many redirects while downloading kprint config ${source}`);
 };
 
 const loadConfig = async (source: string, options: RetryTransportOptions): Promise<ConfigSource> => {
@@ -268,7 +301,7 @@ export const resolveConfigGraph = async (
 	const visit = async (config: ConfigSource, origin: string): Promise<void> => {
 		const stateKey = `${origin}\0${config.source}`;
 		if (resolved.has(stateKey)) return;
-		if (resolving.has(stateKey)) throw new Error(`Circular dprint config extends detected at ${config.source}`);
+		if (resolving.has(stateKey)) throw new Error(`Circular kprint config extends detected at ${config.source}`);
 		resolving.add(stateKey);
 		sources.set(config.source, config);
 		if (!origins.has(config.source)) origins.set(config.source, origin);
@@ -364,7 +397,7 @@ export const prepareConfigRoots = async (config: ConfigGraph): Promise<PreparedC
 				value.excludes = [...(value.excludes ?? []), GENERATED_CONFIG_EXCLUDE];
 			}
 			const path = generated.get(source.source);
-			if (path === undefined) throw new Error(`Missing generated path for dprint config ${source.source}`);
+			if (path === undefined) throw new Error(`Missing generated path for kprint config ${source.source}`);
 			await writeFile(path, `${JSON.stringify(value, undefined, "\t")}\n`, { encoding: "utf8", flag: "wx" });
 		}));
 	} catch (error) {
@@ -384,11 +417,11 @@ const stableSource = (source: string): string =>
 
 export const computeCacheKey = (
 	config: ConfigGraph,
-	dprintVersion: string,
+	kprintVersion: string,
 	platformKey: string,
 	repository: ReleaseRepository = parseRepository(),
 ): { primaryKey: string; restoreKeys: string[] } => {
-	const hash = createHash(DPRINT.sha256Algorithm);
+	const hash = createHash(KPRINT.sha256Algorithm);
 	for (const root of [...config.roots].sort()) {
 		hash.update("root\0");
 		hash.update(stableSource(root));
@@ -402,8 +435,9 @@ export const computeCacheKey = (
 		hash.update("\0");
 	}
 	const digest = hash.digest("hex");
-	const platformPrefix = `${DPRINT.name}-plugins-v${DPRINT.pluginCacheVersion}-${repository.cacheKey}+${platformKey}`;
-	const prefix = `${platformPrefix}-${dprintVersion}`;
+	const platformPrefix =
+		`${repository.cachePrefix}-plugins-v${KPRINT.pluginCacheVersion}-${repository.cacheKey}+${platformKey}`;
+	const prefix = `${platformPrefix}-${kprintVersion}`;
 
 	return {
 		primaryKey: `${prefix}-${digest}`,

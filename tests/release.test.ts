@@ -40,7 +40,7 @@ const parseJsonString = (output: string): string => {
 describe("release PowerShell", () => {
 	for (const expectedId of [123, 999]) {
 		test(`publishes an edited draft by stable ID and rejects mismatched ID ${expectedId}`, async () => {
-			const directory = await context.temporaryDirectory("dprint-publish-");
+			const directory = await context.temporaryDirectory("kprint-publish-");
 			await mkdir(join(directory, "candidate", "dist"), { recursive: true });
 			await writeFile(join(directory, "candidate", "dist", "main.mjs"), "bundle");
 			const hash = createHash("sha256").update("bundle").digest("hex");
@@ -136,7 +136,7 @@ $succeeded = Test-NativeCommand { pwsh -NoProfile -NonInteractive -Command 'exit
 $fixture = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
 try {
 	git init --quiet $fixture
-	git -C $fixture -c user.name=Test -c user.email=test@example.com -c commit.gpgsign=false commit --allow-empty --quiet -m "Release\`n\`nAttestation-URL: https://github.com/dprint/check/attestations/12345678"
+	git -C $fixture -c user.name=Test -c user.email=test@example.com -c commit.gpgsign=false commit --allow-empty --quiet -m "Release\`n\`nAttestation-URL: https://github.com/kjanat/kprint-check/attestations/12345678"
 	$value = Get-GitTrailerValue -RepositoryPath $fixture -Key 'Attestation-URL'
 	@{ type = $value.GetType().FullName; value = $value } | ConvertTo-Json -Compress
 }
@@ -146,7 +146,7 @@ finally {
 `);
 		assert.deepStrictEqual(parseJson(output), {
 			type: "System.String",
-			value: "https://github.com/dprint/check/attestations/12345678",
+			value: "https://github.com/kjanat/kprint-check/attestations/12345678",
 		});
 	});
 
@@ -188,42 +188,42 @@ finally {
 	test("renders a self-contained README for the exact Action tag", async () => {
 		const output = await invokePowerShell(`
 . '${commonScript}'
-$readme = Format-ReleaseReadme -RepositoryUrl 'https://github.com/dprint/check' -Version 'v3.0.0' -SourceSha '1111111111111111111111111111111111111111' -AttestationUrl 'https://github.com/dprint/check/attestations/12345678' -ReleasePath @('SHA256SUMS', 'dist/main.mjs', 'dist/post.mjs') -LicensePath @('LICENSE')
+$readme = Format-ReleaseReadme -RepositoryUrl 'https://github.com/kjanat/kprint-check' -Version 'v3.0.0' -SourceSha '1111111111111111111111111111111111111111' -AttestationUrl 'https://github.com/kjanat/kprint-check/attestations/12345678' -ReleasePath @('SHA256SUMS', 'dist/main.mjs', 'dist/post.mjs') -LicensePath @('LICENSE')
 $readme | ConvertTo-Json -Compress
 `);
 		const readme = parseJsonString(output);
-		assert.ok(readme.includes("# dprint/check v3.0.0"));
-		assert.ok(readme.includes("- uses: dprint/check@v3.0.0"));
+		assert.ok(readme.includes("# kprint/check v3.0.0"));
+		assert.ok(readme.includes("- uses: kjanat/kprint-check@v3.0.0"));
 		assert.ok(
 			readme.includes(
-				"[`1111111`](https://github.com/dprint/check/commit/1111111111111111111111111111111111111111)",
+				"[`1111111`](https://github.com/kjanat/kprint-check/commit/1111111111111111111111111111111111111111)",
 			),
 		);
 		assert.ok(
 			readme.includes(
-				"[view on GitHub](https://github.com/dprint/check/attestations/12345678)",
+				"[view on GitHub](https://github.com/kjanat/kprint-check/attestations/12345678)",
 			),
 		);
 		assert.ok(
 			readme.includes(
-				"[`LICENSE`](https://github.com/dprint/check/blob/v3.0.0/LICENSE)",
+				"[`LICENSE`](https://github.com/kjanat/kprint-check/blob/v3.0.0/LICENSE)",
 			),
 		);
 		assert.ok(readme.includes("release_dir=\"$(mktemp -d)\""));
 		assert.ok(
 			readme.includes(
-				"test \"$(gh release view v3.0.0 -R dprint/check --json isDraft --jq .isDraft)\" = false",
+				"test \"$(gh release view v3.0.0 -R kjanat/kprint-check --json isDraft --jq .isDraft)\" = false",
 			),
 		);
 		assert.ok(
 			readme.includes(
-				"gh release download v3.0.0 -R dprint/check --pattern main.mjs --dir \"$release_dir/dist\"",
+				"gh release download v3.0.0 -R kjanat/kprint-check --pattern main.mjs --dir \"$release_dir/dist\"",
 			),
 		);
 		assert.ok(readme.includes("(cd \"$release_dir\" && sha256sum --check SHA256SUMS)"));
 		assert.ok(
 			readme.includes(
-				"gh attestation verify \"$release_dir/dist/main.mjs\" --repo dprint/check --source-digest 1111111111111111111111111111111111111111",
+				"gh attestation verify \"$release_dir/dist/main.mjs\" --repo kjanat/kprint-check --source-digest 1111111111111111111111111111111111111111",
 			),
 		);
 		assert.ok(!readme.includes("gh release verify "));
@@ -233,15 +233,15 @@ $readme | ConvertTo-Json -Compress
 		const output = await invokePowerShell(`
 . '${commonScript}'
 @{
-	release = Get-ReleaseBadgeUrl -Repository 'dprint/check' -Version 'v3.0.0'
-	tag = Get-TagBadgeUrl -Repository 'dprint/check' -Version 'v3.0.0'
+	release = Get-ReleaseBadgeUrl -Repository 'kjanat/kprint-check' -Version 'v3.0.0'
+	tag = Get-TagBadgeUrl -Repository 'kjanat/kprint-check' -Version 'v3.0.0'
 } | ConvertTo-Json -Compress
 `);
 		assert.deepStrictEqual(parseJson(output), {
 			release:
-				"https://img.shields.io/github/v/release/dprint/check?include_prereleases&sort=semver&filter=v3.0.0&display_name=release&style=flat-square",
+				"https://img.shields.io/github/v/release/kjanat/kprint-check?include_prereleases&sort=semver&filter=v3.0.0&display_name=release&style=flat-square",
 			tag:
-				"https://img.shields.io/github/v/tag/dprint/check?include_prereleases&sort=semver&filter=v3.0.0&label=tree&style=flat-square",
+				"https://img.shields.io/github/v/tag/kjanat/kprint-check?include_prereleases&sort=semver&filter=v3.0.0&label=tree&style=flat-square",
 		});
 	});
 
@@ -252,37 +252,37 @@ $commits = @([pscustomobject]@{
 	sha = '3333333333333333333333333333333333333333'
 	commit = [pscustomobject]@{ message = "Strengthen CI and release verification\`n\`nDetails" }
 })
-$notes = Format-ReleaseNote -Commits $commits -RepositoryUrl 'https://github.com/dprint/check' -Version 'v3.0.0' -SourceSha '1111111111111111111111111111111111111111' -ReleaseSha '2222222222222222222222222222222222222222' -AttestationUrl 'https://github.com/dprint/check/attestations/12345678' -ReleasePath @('SHA256SUMS', 'dist/action.mjs')
+$notes = Format-ReleaseNote -Commits $commits -RepositoryUrl 'https://github.com/kjanat/kprint-check' -Version 'v3.0.0' -SourceSha '1111111111111111111111111111111111111111' -ReleaseSha '2222222222222222222222222222222222222222' -AttestationUrl 'https://github.com/kjanat/kprint-check/attestations/12345678' -ReleasePath @('SHA256SUMS', 'dist/action.mjs')
 $notes | ConvertTo-Json -Compress
 `);
 		const notes = parseJsonString(output);
 		assert.ok(notes.includes("## Provenance and verification"));
 		assert.ok(
 			notes.includes(
-				"[GitHub artifact attestation](https://github.com/dprint/check/attestations/12345678)",
+				"[GitHub artifact attestation](https://github.com/kjanat/kprint-check/attestations/12345678)",
 			),
 		);
 		assert.ok(
 			notes.includes(
-				"[`SHA256SUMS`](https://github.com/dprint/check/releases/download/v3.0.0/SHA256SUMS)",
+				"[`SHA256SUMS`](https://github.com/kjanat/kprint-check/releases/download/v3.0.0/SHA256SUMS)",
 			),
 		);
 		assert.ok(notes.includes("release_dir=\"$(mktemp -d)\""));
 		assert.ok(
 			notes.includes(
-				"gh release download v3.0.0 -R dprint/check --pattern action.mjs --dir \"$release_dir/dist\"",
+				"gh release download v3.0.0 -R kjanat/kprint-check --pattern action.mjs --dir \"$release_dir/dist\"",
 			),
 		);
 		assert.ok(
 			notes.includes(
-				"gh attestation verify \"$release_dir/dist/action.mjs\" --repo dprint/check --source-digest 1111111111111111111111111111111111111111",
+				"gh attestation verify \"$release_dir/dist/action.mjs\" --repo kjanat/kprint-check --source-digest 1111111111111111111111111111111111111111",
 			),
 		);
 		assert.ok(!notes.includes("gh release verify "));
 		assert.ok(notes.includes("## Source changes"));
 		assert.ok(
 			notes.includes(
-				"[`3333333`](https://github.com/dprint/check/commit/3333333333333333333333333333333333333333): Strengthen CI and release verification",
+				"[`3333333`](https://github.com/kjanat/kprint-check/commit/3333333333333333333333333333333333333333): Strengthen CI and release verification",
 			),
 		);
 	});
@@ -290,7 +290,7 @@ $notes | ConvertTo-Json -Compress
 	test("renders provenance for the first release without source changes", async () => {
 		const output = await invokePowerShell(`
 . '${commonScript}'
-$notes = Format-ReleaseNote -Commits @() -RepositoryUrl 'https://github.com/dprint/check' -Version 'v3.0.0' -SourceSha '1111111111111111111111111111111111111111' -ReleaseSha '2222222222222222222222222222222222222222' -AttestationUrl 'https://github.com/dprint/check/attestations/12345678' -ReleasePath @('SHA256SUMS', 'dist/action.mjs')
+$notes = Format-ReleaseNote -Commits @() -RepositoryUrl 'https://github.com/kjanat/kprint-check' -Version 'v3.0.0' -SourceSha '1111111111111111111111111111111111111111' -ReleaseSha '2222222222222222222222222222222222222222' -AttestationUrl 'https://github.com/kjanat/kprint-check/attestations/12345678' -ReleasePath @('SHA256SUMS', 'dist/action.mjs')
 $notes | ConvertTo-Json -Compress
 `);
 		const notes = parseJsonString(output);
@@ -331,7 +331,7 @@ function Get-ReleaseHistory {
 	return @([pscustomobject]@{
 		tag_name = 'v3.0.1'
 		draft = $true
-		html_url = 'https://github.com/dprint/check/releases/tag/untagged-draft'
+		html_url = 'https://github.com/kjanat/kprint-check/releases/tag/untagged-draft'
 	})
 }
 Assert-ReleaseDoesNotExist 'v3.0.1'
@@ -351,15 +351,15 @@ function Get-ReleaseHistory {
 	return @([pscustomobject]@{
 		tag_name = 'v3.0.1'
 		draft = $true
-		html_url = 'https://github.com/dprint/check/releases/tag/untagged-draft'
+		html_url = 'https://github.com/kjanat/kprint-check/releases/tag/untagged-draft'
 	})
 }
-$release = Wait-ReleaseByUrl 'https://github.com/dprint/check/releases/tag/untagged-draft' -Attempts 3 -DelaySeconds 0
+$release = Wait-ReleaseByUrl 'https://github.com/kjanat/kprint-check/releases/tag/untagged-draft' -Attempts 3 -DelaySeconds 0
 @{ queries = $script:queries; url = $release.html_url } | ConvertTo-Json -Compress
 `);
 		assert.deepStrictEqual(parseJson(output), {
 			queries: 3,
-			url: "https://github.com/dprint/check/releases/tag/untagged-draft",
+			url: "https://github.com/kjanat/kprint-check/releases/tag/untagged-draft",
 		});
 	});
 });

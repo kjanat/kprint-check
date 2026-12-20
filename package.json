@@ -1,8 +1,8 @@
 {
-	"name": "dprint-check-action",
+	"name": "kprint-check-action",
 	"version": "3.2.0",
 	"private": true,
-	"description": "GitHub Action to install dprint with caching and check formatting",
+	"description": "GitHub Action to install kprint with caching and check formatting",
 	"type": "module",
 	"imports": {
 		"#*": "./src/*.ts",
@@ -11,7 +11,7 @@
 		"#test/helpers": "./tests/helpers.ts",
 		"#pkg": "./package.json"
 	},
-	"repository": "https://github.com/dprint/check",
+	"repository": "https://github.com/kjanat/kprint-check",
 	"scripts": {
 		"biome:check": "biome check",
 		"build": "tsdown",
@@ -38,7 +38,6 @@
 		"@biomejs/biome": "^2.5.10",
 		"@types/node": "^24",
 		"dprint": "0.56.1",
-		"expect-type": "^1.4.0",
 		"knip": "^6.32.2",
 		"tsdown": ">=0.22",
 		"typescript": "^7",

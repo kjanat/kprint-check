@@ -1,5 +1,5 @@
 import { rm } from "node:fs/promises";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { env } from "node:process";
 
 import {
@@ -25,9 +25,9 @@ import {
 	type PreparedConfigRoots,
 	resolveConfigGraph,
 } from "#lib/config";
-import { ACTION_INPUT, ACTION_OUTPUT, ACTION_STATE, ACTION_VALUE, DPRINT, ENVIRONMENT } from "#lib/contracts";
+import { ACTION_INPUT, ACTION_OUTPUT, ACTION_STATE, ACTION_VALUE, ENVIRONMENT, KPRINT } from "#lib/contracts";
 import { describeError } from "#lib/error";
-import { installDprint } from "#lib/install";
+import { installKprint } from "#lib/install";
 import {
 	parseRepository,
 	PLUGIN_CACHE_ENVIRONMENT,
@@ -49,9 +49,9 @@ const restorePluginCache = async (
 	debugEnabled: boolean,
 	repository: ReleaseRepository,
 ): Promise<void> => {
-	debug(`Discovered ${configRoots.length} dprint config root(s)`);
+	debug(`Discovered ${configRoots.length} kprint config root(s)`);
 	if (config === undefined) {
-		info("No dprint config found; skipping plugin cache");
+		info("No kprint config found. Skipping plugin cache.");
 		return;
 	}
 
@@ -67,7 +67,7 @@ const restorePluginCache = async (
 	try {
 		hitKey = await restoreCache([cacheDir], primaryKey, restoreKeys);
 	} catch (error) {
-		warning(`Failed to restore dprint plugin cache: ${describeError(error)}`);
+		warning(`Failed to restore kprint plugin cache: ${describeError(error)}`);
 	}
 
 	const exactHit = hitKey === primaryKey;
@@ -81,7 +81,7 @@ const restorePluginCache = async (
 	}
 
 	if (config.hasRemote) {
-		await rm(join(cacheDir, DPRINT.remoteCacheDirectory), { recursive: true, force: true });
+		await rm(join(cacheDir, KPRINT.remoteCacheDirectory), { recursive: true, force: true });
 		debug("Cleared restored remote files before plugin warmup");
 	}
 	if (await warmupPlugins(binaryPath, configRoots, { debug: debugEnabled })) {
@@ -92,7 +92,10 @@ const restorePluginCache = async (
 export const run = async (): Promise<void> => {
 	let preparedConfig: PreparedConfigRoots | undefined;
 	try {
-		const versionInput = getInput(ACTION_INPUT.dprintVersion) || DPRINT.latestVersion;
+		const kprintVersion = getInput(ACTION_INPUT.kprintVersion);
+		const versionInput = kprintVersion !== "" && kprintVersion.toLowerCase() !== KPRINT.latestVersion
+			? kprintVersion
+			: getInput(ACTION_INPUT.dprintVersion) || KPRINT.latestVersion;
 		const repository = parseRepository(getInput(ACTION_INPUT.repository));
 		const token = getInput(ACTION_INPUT.token);
 		if (token !== "") setSecret(token);
@@ -108,7 +111,7 @@ export const run = async (): Promise<void> => {
 		exportVariable(PLUGIN_CACHE_ENVIRONMENT.root, cacheRoot);
 		exportVariable(PLUGIN_CACHE_ENVIRONMENT.path, cacheDir);
 		debug(
-			`Inputs: ${ACTION_INPUT.repository}=${repository.name}; ${ACTION_INPUT.dprintVersion}=${versionInput}; ${ACTION_INPUT.token}=${
+			`Inputs: ${ACTION_INPUT.repository}=${repository.name}; ${ACTION_INPUT.kprintVersion}=${versionInput}; ${ACTION_INPUT.token}=${
 				token === "" ? "not provided" : "provided"
 			}; ${ACTION_INPUT.cache}=${cacheEnabled}; ${ACTION_INPUT.cacheBinary}=${binaryCacheEnabled}; ${ACTION_INPUT.installOnly}=${installOnly}; ${ACTION_INPUT.configPath}=${
 				configPathInput || "auto"
@@ -121,47 +124,61 @@ export const run = async (): Promise<void> => {
 		setOutput(ACTION_OUTPUT.pluginCacheHit, false);
 		setOutput(ACTION_OUTPUT.pluginCacheKey, "");
 
-		const { version, location, platformKey } = await installDprint(versionInput, binaryCacheEnabled, token, repository);
+		const { version, location, platformKey } = await installKprint(
+			versionInput,
+			binaryCacheEnabled,
+			token,
+			repository,
+		);
 		const cacheAvailable = cacheEnabled && isCacheAvailable();
 		let config: ConfigGraph | undefined;
+		let configRoots: readonly string[] = [];
 		if (!installOnly || cacheAvailable) {
-			const configRoots = await findConfigFiles(configPathInput || undefined);
+			const isKprint = /^kprint(?:\.exe)?$/iu.test(basename(location));
+			configRoots = await findConfigFiles(configPathInput || undefined, isKprint);
 			if (configPathInput !== "" && configRoots.length === 0) {
-				throw new Error("config-path did not match any dprint configuration");
+				throw new Error("config-path did not match any kprint configuration");
 			}
-			if (configRoots.length !== 0) {
-				config = await resolveConfigGraph(configRoots);
+			if (configRoots.length !== 0 && (!isKprint || cacheAvailable)) {
+				try {
+					config = await resolveConfigGraph(configRoots);
+				} catch (error) {
+					if (!isKprint) throw error;
+					warning(`Could not resolve configs for the plugin cache. ${describeError(error)}`);
+				}
+			}
+			if (!isKprint && config !== undefined) {
 				preparedConfig = await prepareConfigRoots(config);
 				if (preparedConfig.materialized) {
-					info("Materialized remote dprint configuration locally for process-plugin compatibility");
+					info("Materialized remote kprint configuration locally for process-plugin compatibility");
 				}
 			}
 		}
 
-		if (cacheAvailable) {
+		if (cacheAvailable && (config !== undefined || configRoots.length === 0)) {
 			await restorePluginCache(
 				cacheDir,
 				version,
 				platformKey,
 				location,
 				config,
-				preparedConfig?.roots ?? [],
+				preparedConfig?.roots ?? configRoots,
 				debugEnabled,
 				repository,
 			);
-		} else if (cacheEnabled) info("GitHub Actions cache is unavailable; skipping plugin cache");
+		} else if (cacheEnabled && !cacheAvailable) info("GitHub Actions cache is unavailable. Skipping plugin cache.");
 
 		if (!installOnly) {
-			debug("Running dprint check");
+			debug("Running kprint check");
 			const reviewSupported = reviewEnabled && await supportsReviewDiffs(location);
 			if (reviewEnabled && !reviewSupported) {
 				warning(
-					"Formatting review skipped: installed dprint does not advertise JSON unified diffs; using regular check annotations",
+					"Formatting review skipped: installed kprint does not advertise JSON unified diffs. Using regular check annotations.",
 				);
 			}
 			const checkRoots = configPathInput === "" && preparedConfig?.materialized !== true
 				? [""]
-				: (preparedConfig?.roots ?? []);
+				: (preparedConfig?.roots ?? configRoots);
 			const diffs: FormattingDiff[] = [];
 			const pendingAnnotations: Array<
 				{ message: string; properties: NonNullable<Parameters<typeof annotateError>[1]> }
@@ -199,7 +216,7 @@ export const run = async (): Promise<void> => {
 					}
 				}
 			}
-		} else info("dprint installed; check skipped because install-only is true");
+		} else info("kprint installed. Check skipped because install-only is true.");
 	} catch (error) {
 		if (isFormattingFailure(error)) process.exitCode = 1;
 		else setFailed(describeError(error));
@@ -208,7 +225,7 @@ export const run = async (): Promise<void> => {
 			try {
 				await preparedConfig.cleanup();
 			} catch (error) {
-				warning(`Failed cleaning generated dprint configuration: ${describeError(error)}`);
+				warning(`Failed cleaning generated kprint configuration: ${describeError(error)}`);
 			}
 		}
 	}
