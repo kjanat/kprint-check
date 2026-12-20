@@ -55,7 +55,8 @@ test("main gates review flags by binary capabilities and preserves formatting st
 		cache: false,
 		exports: {
 			installKprint: async () => ({
-				version: "test",
+				version: "0.70.0",
+				releaseTag: "0.70.0",
 				location: "/tools/kprint",
 				platformKey: "test",
 				cacheHit: false,

@@ -17,8 +17,10 @@ test("main controls plugin and binary cache operations independently", async t =
 		const name of [
 			ENVIRONMENT.kprintCacheDirectory,
 			ENVIRONMENT.dprintCacheDirectory,
-			PLUGIN_CACHE_ENVIRONMENT.root,
-			PLUGIN_CACHE_ENVIRONMENT.path,
+			PLUGIN_CACHE_ENVIRONMENT.kprint.root,
+			PLUGIN_CACHE_ENVIRONMENT.kprint.path,
+			PLUGIN_CACHE_ENVIRONMENT.dprint.root,
+			PLUGIN_CACHE_ENVIRONMENT.dprint.path,
 		]
 	) {
 		context.setEnvironment(name, undefined);
@@ -34,6 +36,7 @@ test("main controls plugin and binary cache operations independently", async t =
 	};
 	const installations: boolean[] = [];
 	const versions: string[] = [];
+	let releaseTag = "0.70.0";
 	const restores: string[] = [];
 	const warmups: Array<readonly string[]> = [];
 	const actionsMock = {
@@ -72,7 +75,13 @@ test("main controls plugin and binary cache operations independently", async t =
 			installKprint: async (version: string, binaryCache: boolean) => {
 				versions.push(version);
 				installations.push(binaryCache);
-				return { version: "0.56.1", location: join(root, "kprint"), platformKey: "test-platform", cacheHit: false };
+				return {
+					version: releaseTag,
+					releaseTag,
+					location: join(root, "kprint"),
+					platformKey: "test-platform",
+					cacheHit: false,
+				};
 			},
 		},
 	};
@@ -90,7 +99,12 @@ test("main controls plugin and binary cache operations independently", async t =
 	const { run } = await import("#main");
 	await run(); // Drain the entrypoint's automatic invocation before checking each case.
 	assert.equal(process.env.KPRINT_CACHE_DIR, join(root, "plugins", "kjanat_kprint"));
-	assert.equal(process.env.DPRINT_CACHE_DIR, process.env.KPRINT_CACHE_DIR);
+	assert.equal(process.env.DPRINT_CACHE_DIR, join(root, "legacy-plugins"));
+	releaseTag = "0.60.6-kjanat";
+	await run();
+	assert.equal(process.env.DPRINT_CACHE_DIR, join(root, "legacy-plugins", "kjanat_kprint"));
+	assert.equal(process.env.KPRINT_CACHE_DIR, join(root, "plugins", "kjanat_kprint"));
+	releaseTag = "0.70.0";
 	for (
 		const [current, legacy, expected] of [
 			["", "", "latest"],

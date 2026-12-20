@@ -26,6 +26,7 @@ export const installKprint = async (
 	location: string;
 	cacheHit: boolean;
 	platformKey: string;
+	releaseTag: string;
 }> => {
 	let release: Release | undefined;
 	let version = specifiedVersion(versionInput, repository);
@@ -53,7 +54,7 @@ export const installKprint = async (
 		const cachedBinary = cachedDir === "" ? undefined : findBinary(cachedDir, extension);
 		if (cachedBinary !== undefined) {
 			info(`Cache hit: kprint ${version} from tool-cache`);
-			return await finalize(cachedBinary, true, target.cacheKey);
+			return await finalize(cachedBinary, true, target.cacheKey, version);
 		}
 	}
 
@@ -75,7 +76,7 @@ export const installKprint = async (
 			debug(`Binary cache restore result: ${hitKey ?? "miss"}. Binary: ${restoredBinary ?? "none"}`);
 			if (restoredBinary !== undefined) {
 				info(`Cache hit: kprint ${version} from actions/cache`);
-				return await finalize(restoredBinary, true, target.cacheKey);
+				return await finalize(restoredBinary, true, target.cacheKey, version);
 			}
 		} catch (error) {
 			warning(`Failed to restore kprint binary cache: ${describeError(error)}`);
@@ -121,7 +122,7 @@ export const installKprint = async (
 		saveState(ACTION_STATE.binaryCacheKey, binaryKey);
 		saveState(ACTION_STATE.binaryCacheDirectory, binDir);
 	}
-	return await finalize(binaryPath, false, target.cacheKey);
+	return await finalize(binaryPath, false, target.cacheKey, release.tag_name);
 };
 
 /** The binary in a directory, by {@link KPRINT.binaryNames}, or `undefined` if there is none. */
@@ -132,7 +133,8 @@ const finalize = async (
 	binaryPath: string,
 	cacheHit: boolean,
 	platformKey: string,
-): Promise<{ version: string; location: string; cacheHit: boolean; platformKey: string }> => {
+	releaseTag: string,
+): Promise<{ version: string; location: string; cacheHit: boolean; platformKey: string; releaseTag: string }> => {
 	addPath(dirname(binaryPath));
 	debug(`Verifying installed binary: ${binaryPath} ${KPRINT.command.version}`);
 	const { stdout } = await execFileAsync(binaryPath, [KPRINT.command.version]);
@@ -142,5 +144,5 @@ const finalize = async (
 	setOutput(ACTION_OUTPUT.location, binaryPath);
 	setOutput(ACTION_OUTPUT.cacheHit, cacheHit);
 	info(`kprint ${version} ready at ${binaryPath}`);
-	return { version, location: binaryPath, cacheHit, platformKey };
+	return { version, location: binaryPath, cacheHit, platformKey, releaseTag };
 };

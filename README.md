@@ -43,6 +43,8 @@ To cache the binary while disabling plugin caching:
 GitHub Enterprise Server does not provide the cache service this action uses.
 On GHES the action installs kprint without caching.
 
+kprint 0.61.0 and newer use `KPRINT_CACHE_DIR`. Older releases use `DPRINT_CACHE_DIR`.
+
 ### Install only
 
 Set `install-only` to `true` to install kprint and populate its caches without checking formatting. The installed binary is
