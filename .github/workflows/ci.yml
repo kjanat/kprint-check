@@ -110,8 +110,8 @@ jobs:
           if ($outputs.'plugin-cache-hit' -ne "false")         { throw "Unexpected plugin cache hit" }
           if ($outputs.'plugin-cache-key' -ne "")              { throw "Unexpected plugin cache key" }
           if (-not (Test-Path -LiteralPath $outputs.location)) { throw "Missing kprint binary" }
-          $kprintVersion = ((kprint --version) -split '\s+')[-1]
-          if ($outputs.version -ne $kprintVersion)             { throw "Wrong latest kprint version" }
+          $installedVersion = ((kprint --version) -split '\s+')[-1]
+          if ($outputs.version -ne $installedVersion)             { throw "Wrong latest kprint version" }
           kprint fmt poorly-formatted.json
           kprint check poorly-formatted.json
 

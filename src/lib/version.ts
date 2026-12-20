@@ -1,6 +1,6 @@
 import type { OutgoingHttpHeaders } from "node:http";
 
-import { DPRINT } from "#lib/contracts";
+import { KPRINT } from "#lib/contracts";
 import { GITHUB_API, githubApiHeaders } from "#lib/github";
 import { KPRINT_REPOSITORY, parseRepository, type ReleaseRepository } from "#lib/repository";
 
@@ -32,7 +32,7 @@ const jsonClient: JsonClient = {
 
 export const specifiedVersion = (input: string): string | undefined => {
 	const requested = input.trim();
-	return requested === "" || requested.toLowerCase() === DPRINT.latestVersion ? undefined : requested;
+	return requested === "" || requested.toLowerCase() === KPRINT.latestVersion ? undefined : requested;
 };
 
 const isRelease = (value: unknown): value is Release => {
@@ -62,7 +62,7 @@ export const resolveRelease = async (
 	const requested = specifiedVersion(input);
 	const releasesUrl = `${GITHUB_API.baseUrl}/repos/${repository.name}/releases`;
 	const endpoint = requested === undefined
-		? `${releasesUrl}/${DPRINT.latestVersion}`
+		? `${releasesUrl}/${KPRINT.latestVersion}`
 		: `${releasesUrl}/tags/${encodeURIComponent(requested)}`;
 	const headers = githubApiHeaders(token);
 	let response = await http.getJson<unknown>(endpoint, headers);
@@ -72,14 +72,12 @@ export const resolveRelease = async (
 	}
 	if (response.statusCode === 404) {
 		throw new Error(
-			requested === undefined
-				? `Latest kprint release was not found`
-				: `kprint release ${requested} was not found`,
+			requested === undefined ? "The latest kprint release was not found" : `kprint release ${requested} was not found`,
 		);
 	}
 	if (response.statusCode !== 200 || !isRelease(response.result)) {
 		throw new Error(
-			`Failed to resolve kprint release ${requested ?? DPRINT.latestVersion} (HTTP ${response.statusCode})`,
+			`Failed to resolve kprint release ${requested ?? KPRINT.latestVersion} (HTTP ${response.statusCode})`,
 		);
 	}
 	return response.result;

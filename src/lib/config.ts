@@ -4,7 +4,7 @@ import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } 
 import { cwd, env } from "node:process";
 import { fileURLToPath, URL } from "node:url";
 
-import { DPRINT, ENVIRONMENT } from "#lib/contracts";
+import { ENVIRONMENT, KPRINT } from "#lib/contracts";
 import { requestWithRetry, type RetryTransportOptions } from "#lib/http";
 import { parseRepository, type ReleaseRepository } from "#lib/repository";
 import { parseTomlConfig } from "#lib/toml";
@@ -158,7 +158,7 @@ export const findConfigFiles = async (customPath?: string, kprint = true): Promi
 		return [...new Set(matches)];
 	}
 
-	const configNames = kprint ? KPRINT_CONFIG_NAMES : DPRINT_CONFIG_NAMES;
+	const configNames: readonly string[] = kprint ? KPRINT_CONFIG_NAMES : DPRINT_CONFIG_NAMES;
 	const matches = (await Array.fromAsync(glob(configNames.map(name => join(workspace, "**", name)), {
 		exclude: [join(workspace, "**", "node_modules", "**"), join(workspace, "**", ".git", "**")],
 	}))).sort();
@@ -168,8 +168,8 @@ export const findConfigFiles = async (customPath?: string, kprint = true): Promi
 		const parent = dirname(path);
 		const inDotConfig = kprint && basename(parent) === ".config";
 		const project = inDotConfig ? dirname(parent) : parent;
-		const name = inDotConfig ? ".config/" + basename(path) : basename(path);
-		const priority = configNames.findIndex(candidate => candidate === name);
+		const name = inDotConfig ? `.config/${basename(path)}` : basename(path);
+		const priority = configNames.indexOf(name);
 		if (priority === -1) continue;
 		const existing = configs.get(project);
 		if (existing === undefined || priority < existing.priority) configs.set(project, { path, priority });
@@ -412,11 +412,11 @@ const stableSource = (source: string): string =>
 
 export const computeCacheKey = (
 	config: ConfigGraph,
-	dprintVersion: string,
+	kprintVersion: string,
 	platformKey: string,
 	repository: ReleaseRepository = parseRepository(),
 ): { primaryKey: string; restoreKeys: string[] } => {
-	const hash = createHash(DPRINT.sha256Algorithm);
+	const hash = createHash(KPRINT.sha256Algorithm);
 	for (const root of [...config.roots].sort()) {
 		hash.update("root\0");
 		hash.update(stableSource(root));
@@ -431,8 +431,8 @@ export const computeCacheKey = (
 	}
 	const digest = hash.digest("hex");
 	const platformPrefix =
-		`${repository.cachePrefix}-plugins-v${DPRINT.pluginCacheVersion}-${repository.cacheKey}+${platformKey}`;
-	const prefix = `${platformPrefix}-${dprintVersion}`;
+		`${repository.cachePrefix}-plugins-v${KPRINT.pluginCacheVersion}-${repository.cacheKey}+${platformKey}`;
+	const prefix = `${platformPrefix}-${kprintVersion}`;
 
 	return {
 		primaryKey: `${prefix}-${digest}`,

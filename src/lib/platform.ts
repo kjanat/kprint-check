@@ -1,7 +1,7 @@
 import { family, GLIBC, MUSL } from "detect-libc";
 import { arch, endianness, platform } from "node:os";
 
-import { DPRINT, RUNTIME_OS } from "#lib/contracts";
+import { KPRINT, RUNTIME_OS } from "#lib/contracts";
 import type { ReleaseAsset } from "#lib/version";
 
 type Libc = "gnu" | "musl";
@@ -60,7 +60,7 @@ export const resolveRuntimePlatform = async (options: RuntimePlatformOptions = {
 export const selectReleaseAsset = (assets: readonly ReleaseAsset[], target: RuntimePlatform): ReleaseAsset => {
 	const architectures = architectureNames(target.cpu, target.byteOrder);
 	const platforms = platformNames(target.os, target.libc);
-	const candidates = DPRINT.binaryNames.flatMap(binary =>
+	const candidates = KPRINT.binaryNames.flatMap(binary =>
 		architectures.flatMap(architecture =>
 			platforms.map(targetPlatform => `${binary}-${architecture}-${targetPlatform}.zip`)
 		)
@@ -72,6 +72,6 @@ export const selectReleaseAsset = (assets: readonly ReleaseAsset[], target: Runt
 	const tried = candidates.join(", ") || "none";
 	const available = published.join(", ") || "none";
 	throw new Error(
-		`No kprint release ZIP matches ${target.os}-${target.cpu}. Tried: ${tried}. Published ZIPs: ${available}`,
+		`No kprint release asset matches ${target.os}-${target.cpu}. Tried: ${tried}. Published ZIPs: ${available}`,
 	);
 };

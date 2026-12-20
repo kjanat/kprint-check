@@ -2,12 +2,12 @@ import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { readFile } from "node:fs/promises";
 
-import { DPRINT } from "#lib/contracts";
+import { KPRINT } from "#lib/contracts";
 import { downloadTool } from "#lib/tool";
 import type { ReleaseAsset } from "#lib/version";
 
 const digestFromAsset = (asset: ReleaseAsset): string | undefined => {
-	const prefix = `${DPRINT.sha256Algorithm}:`;
+	const prefix = `${KPRINT.sha256Algorithm}:`;
 	if (asset.digest?.startsWith(prefix) !== true) return undefined;
 	const digest = asset.digest.slice(prefix.length);
 	return /^[0-9a-f]{64}$/iu.test(digest) ? digest.toLowerCase() : undefined;
@@ -32,24 +32,24 @@ export const resolveReleaseAssetChecksum = async (
 	const digest = digestFromAsset(asset);
 	if (digest !== undefined) return digest;
 
-	const manifestAsset = assets.find(candidate => candidate.name === DPRINT.checksumAsset);
+	const manifestAsset = assets.find(candidate => candidate.name === KPRINT.checksumAsset);
 	if (manifestAsset === undefined) {
 		throw new Error(
-			`Release ${releaseTag} cannot be securely installed: the release provides neither a SHA-256 digest for ${asset.name} nor ${DPRINT.checksumAsset}`,
+			`kprint ${releaseTag} cannot be securely installed: the release provides neither a SHA-256 digest for ${asset.name} nor ${KPRINT.checksumAsset}`,
 		);
 	}
 	const manifestPath = await download(manifestAsset.browser_download_url);
 	const checksum = checksumFromManifest(await readFile(manifestPath, "utf8"), asset.name);
 	if (checksum === undefined) {
 		throw new Error(
-			`Release ${releaseTag} cannot be securely installed: ${DPRINT.checksumAsset} has no checksum for ${asset.name}`,
+			`kprint ${releaseTag} cannot be securely installed: ${KPRINT.checksumAsset} has no checksum for ${asset.name}`,
 		);
 	}
 	return checksum;
 };
 
 const sha256 = async (path: string): Promise<string> => {
-	const hash = createHash(DPRINT.sha256Algorithm);
+	const hash = createHash(KPRINT.sha256Algorithm);
 	for await (const chunk of createReadStream(path)) hash.update(chunk);
 	return hash.digest("hex");
 };

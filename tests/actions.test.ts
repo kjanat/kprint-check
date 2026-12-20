@@ -18,7 +18,7 @@ import {
 	warning,
 } from "#lib/actions";
 import { ACTION_INPUT, ACTION_OUTPUT, ENVIRONMENT } from "#lib/contracts";
-import { TEST_DPRINT_BINARY, useTestContext } from "#test/helpers";
+import { TEST_KPRINT_BINARY, useTestContext } from "#test/helpers";
 
 const context = useTestContext();
 
@@ -46,11 +46,11 @@ describe("GitHub file commands", () => {
 
 		assert.match(
 			await readFile(outputFile, "utf8"),
-			/^cache-hit<<dprint_[^\n]+\ntrue\ndprint_[^\n]+\ndetails<<dprint_[^\n]+\nfirst\nsecond\ndprint_[^\n]+\n$/,
+			/^cache-hit<<kprint_[^\n]+\ntrue\nkprint_[^\n]+\ndetails<<kprint_[^\n]+\nfirst\nsecond\nkprint_[^\n]+\n$/,
 		);
 		assert.match(
 			await readFile(stateFile, "utf8"),
-			/^cache-key<<dprint_[^\n]+\ndprint\nplugins\ndprint_[^\n]+\n$/,
+			/^cache-key<<kprint_[^\n]+\ndprint\nplugins\nkprint_[^\n]+\n$/,
 		);
 	});
 
@@ -65,18 +65,18 @@ describe("GitHub file commands", () => {
 		context.setEnvironment(ENVIRONMENT.dprintCacheDirectory, undefined);
 		context.setEnvironment("PATH", "/existing/path");
 
-		exportVariable(ENVIRONMENT.dprintCacheDirectory, "/cache/dprint");
-		addPath(TEST_DPRINT_BINARY);
+		exportVariable(ENVIRONMENT.dprintCacheDirectory, "/cache/kprint");
+		addPath(TEST_KPRINT_BINARY);
 
-		assert.strictEqual(process.env[ENVIRONMENT.dprintCacheDirectory], "/cache/dprint");
+		assert.strictEqual(process.env[ENVIRONMENT.dprintCacheDirectory], "/cache/kprint");
 		assert.match(
 			await readFile(environmentFile, "utf8"),
 			new RegExp(
-				`^${ENVIRONMENT.dprintCacheDirectory}<<dprint_[^\\n]+\\n/cache/dprint\\ndprint_[^\\n]+\\n$`,
+				`^${ENVIRONMENT.dprintCacheDirectory}<<kprint_[^\\n]+\\n/cache/kprint\\nkprint_[^\\n]+\\n$`,
 			),
 		);
-		assert.strictEqual(process.env["PATH"], `${TEST_DPRINT_BINARY}${delimiter}/existing/path`);
-		assert.strictEqual(await readFile(pathFile, "utf8"), `${TEST_DPRINT_BINARY}\n`);
+		assert.strictEqual(process.env["PATH"], `${TEST_KPRINT_BINARY}${delimiter}/existing/path`);
+		assert.strictEqual(await readFile(pathFile, "utf8"), `${TEST_KPRINT_BINARY}\n`);
 	});
 });
 

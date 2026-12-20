@@ -89,7 +89,7 @@ const uniqueDiffs = (diffs: readonly FormattingDiff[]): FormattingDiff[] => {
 	return [...files.values()].filter(diff => diff !== null);
 };
 
-/** Review publication is best effort and never changes the formatter's exit status. */
+/** Review publication is best effort and never changes the kprint exit status. */
 export const postFormattingReview = async (
 	diffs: readonly FormattingDiff[],
 	options: ReviewOptions,

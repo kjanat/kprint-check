@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://www.schemastore.org/github-action.json
 ---
-name: "kprint check"
+name: "kprint-check-action"
 description: "Install kprint and check formatting"
 author: "kjanat"
 inputs:

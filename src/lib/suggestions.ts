@@ -29,7 +29,7 @@ interface Span {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
 	typeof value === "object" && value !== null && !Array.isArray(value);
 
-/** dprint emits one JSON object per file, never a JSON array or pretty diff text. */
+/** kprint emits one JSON object per file, never a JSON array or pretty diff text. */
 export const parseFormattingDiffs = (stdout: string): FormattingDiff[] => {
 	const records: FormattingDiff[] = [];
 	for (const line of stdout.split(/\r?\n/u)) {

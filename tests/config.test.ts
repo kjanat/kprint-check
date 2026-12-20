@@ -12,9 +12,9 @@ import {
 	prepareConfigRoots,
 	resolveConfigGraph,
 } from "#lib/config";
-import { DPRINT, ENVIRONMENT } from "#lib/contracts";
+import { ENVIRONMENT, KPRINT } from "#lib/contracts";
 import { parseRepository } from "#lib/repository";
-import { TEST_DPRINT_VERSION, TEST_GNU_PLATFORM, useTestContext } from "#test/helpers";
+import { TEST_GNU_PLATFORM, TEST_KPRINT_VERSION, useTestContext } from "#test/helpers";
 
 const context = useTestContext();
 
@@ -149,8 +149,8 @@ describe("resolveConfigGraph", () => {
 			await writeFile(child, "[typescript]\nlineWidth = 120");
 			const changed = await resolveConfigGraph([toml]);
 			assert.notStrictEqual(
-				computeCacheKey(graph, TEST_DPRINT_VERSION, TEST_GNU_PLATFORM).primaryKey,
-				computeCacheKey(changed, TEST_DPRINT_VERSION, TEST_GNU_PLATFORM).primaryKey,
+				computeCacheKey(graph, TEST_KPRINT_VERSION, TEST_GNU_PLATFORM).primaryKey,
+				computeCacheKey(changed, TEST_KPRINT_VERSION, TEST_GNU_PLATFORM).primaryKey,
 			);
 		});
 	}
@@ -357,8 +357,8 @@ describe("computeCacheKey", () => {
 		const path = join(root, "dprint.json");
 		await writeFile(path, "{}");
 		const graph = await resolveConfigGraph([path]);
-		const fork = computeCacheKey(graph, TEST_DPRINT_VERSION, TEST_GNU_PLATFORM, parseRepository());
-		const upstream = computeCacheKey(graph, TEST_DPRINT_VERSION, TEST_GNU_PLATFORM, parseRepository("dprint/dprint"));
+		const fork = computeCacheKey(graph, TEST_KPRINT_VERSION, TEST_GNU_PLATFORM, parseRepository());
+		const upstream = computeCacheKey(graph, TEST_KPRINT_VERSION, TEST_GNU_PLATFORM, parseRepository("dprint/dprint"));
 		assert.notStrictEqual(fork.primaryKey, upstream.primaryKey);
 		for (const prefix of upstream.restoreKeys) assert.ok(!fork.primaryKey.startsWith(prefix));
 		for (const prefix of fork.restoreKeys) assert.ok(!upstream.primaryKey.startsWith(prefix));
@@ -368,14 +368,14 @@ describe("computeCacheKey", () => {
 		const config = join(root, "dprint.json");
 		await writeFile(config, `{"plugins":[]}`);
 		const firstGraph = await resolveConfigGraph([config]);
-		const first = computeCacheKey(firstGraph, TEST_DPRINT_VERSION, TEST_GNU_PLATFORM);
-		const repeated = computeCacheKey(firstGraph, TEST_DPRINT_VERSION, TEST_GNU_PLATFORM);
+		const first = computeCacheKey(firstGraph, TEST_KPRINT_VERSION, TEST_GNU_PLATFORM);
+		const repeated = computeCacheKey(firstGraph, TEST_KPRINT_VERSION, TEST_GNU_PLATFORM);
 		assert.deepStrictEqual(repeated, first);
 
 		await writeFile(config, `{"plugins":["json"]}`);
 		const changedGraph = await resolveConfigGraph([config]);
 		assert.notStrictEqual(
-			computeCacheKey(changedGraph, TEST_DPRINT_VERSION, TEST_GNU_PLATFORM).primaryKey,
+			computeCacheKey(changedGraph, TEST_KPRINT_VERSION, TEST_GNU_PLATFORM).primaryKey,
 			first.primaryKey,
 		);
 	});
@@ -393,8 +393,8 @@ describe("computeCacheKey", () => {
 		});
 
 		assert.notStrictEqual(
-			computeCacheKey(changedGraph, TEST_DPRINT_VERSION, TEST_GNU_PLATFORM).primaryKey,
-			computeCacheKey(firstGraph, TEST_DPRINT_VERSION, TEST_GNU_PLATFORM).primaryKey,
+			computeCacheKey(changedGraph, TEST_KPRINT_VERSION, TEST_GNU_PLATFORM).primaryKey,
+			computeCacheKey(firstGraph, TEST_KPRINT_VERSION, TEST_GNU_PLATFORM).primaryKey,
 		);
 	});
 
@@ -405,10 +405,10 @@ describe("computeCacheKey", () => {
 			await writeFile(config, "{}");
 			const graph = await resolveConfigGraph([config]);
 
-			const result = computeCacheKey(graph, TEST_DPRINT_VERSION, platformKey);
-			const platformPrefix = `kprint-plugins-v${DPRINT.pluginCacheVersion}-kjanat_kprint+${platformKey}`;
-			assert.ok(result.primaryKey.startsWith(`${platformPrefix}-${TEST_DPRINT_VERSION}-`));
-			assert.deepStrictEqual(result.restoreKeys, [`${platformPrefix}-${TEST_DPRINT_VERSION}-`, `${platformPrefix}-`]);
+			const result = computeCacheKey(graph, TEST_KPRINT_VERSION, platformKey);
+			const platformPrefix = `kprint-plugins-v${KPRINT.pluginCacheVersion}-kjanat_kprint+${platformKey}`;
+			assert.ok(result.primaryKey.startsWith(`${platformPrefix}-${TEST_KPRINT_VERSION}-`));
+			assert.deepStrictEqual(result.restoreKeys, [`${platformPrefix}-${TEST_KPRINT_VERSION}-`, `${platformPrefix}-`]);
 		});
 	}
 
@@ -420,8 +420,8 @@ describe("computeCacheKey", () => {
 		const backwards = await resolveConfigGraph(configs.toReversed());
 
 		assert.deepStrictEqual(
-			computeCacheKey(forwards, TEST_DPRINT_VERSION, TEST_GNU_PLATFORM),
-			computeCacheKey(backwards, TEST_DPRINT_VERSION, TEST_GNU_PLATFORM),
+			computeCacheKey(forwards, TEST_KPRINT_VERSION, TEST_GNU_PLATFORM),
+			computeCacheKey(backwards, TEST_KPRINT_VERSION, TEST_GNU_PLATFORM),
 		);
 	});
 });

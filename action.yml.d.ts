@@ -10,7 +10,7 @@ type JavaScriptActionOutput = Readonly<{
 }>;
 
 declare const action: Readonly<{
-	name: "kprint check";
+	name: "kprint-check-action";
 	description: "Install kprint and check formatting";
 	author: "kjanat";
 	inputs: Readonly<{

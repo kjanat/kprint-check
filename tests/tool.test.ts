@@ -5,9 +5,9 @@ import { join } from "node:path";
 import { describe, test } from "node:test";
 import { promisify } from "node:util";
 
-import { DPRINT, ENVIRONMENT } from "#lib/contracts";
+import { ENVIRONMENT, KPRINT } from "#lib/contracts";
 import { cacheToolDirectory, downloadTool, extractZip, findTool } from "#lib/tool";
-import { TEST_DPRINT_ASSET, TEST_DPRINT_VERSION, useTestContext } from "#test/helpers";
+import { TEST_KPRINT_ASSET, TEST_KPRINT_VERSION, useTestContext } from "#test/helpers";
 
 const execFileAsync = promisify(execFile);
 const context = useTestContext();
@@ -17,16 +17,16 @@ test("stores and finds complete tool-cache entries", async () => {
 	const source = join(root, "source");
 	const toolCache = join(root, "tool-cache");
 	await mkdir(join(source, "nested"), { recursive: true });
-	await writeFile(join(source, DPRINT.name), "binary");
+	await writeFile(join(source, KPRINT.name), "binary");
 	await writeFile(join(source, "nested", "metadata"), "metadata");
 	context.setEnvironment(ENVIRONMENT.runnerToolCache, toolCache);
 
-	assert.strictEqual(findTool(DPRINT.name, TEST_DPRINT_VERSION, "x64"), "");
-	const cached = await cacheToolDirectory(source, DPRINT.name, TEST_DPRINT_VERSION, "x64");
+	assert.strictEqual(findTool(KPRINT.name, TEST_KPRINT_VERSION, "x64"), "");
+	const cached = await cacheToolDirectory(source, KPRINT.name, TEST_KPRINT_VERSION, "x64");
 
-	assert.strictEqual(cached, join(toolCache, DPRINT.name, TEST_DPRINT_VERSION, "x64"));
-	assert.strictEqual(findTool(DPRINT.name, TEST_DPRINT_VERSION, "x64"), cached);
-	assert.strictEqual(await readFile(join(cached, DPRINT.name), "utf8"), "binary");
+	assert.strictEqual(cached, join(toolCache, KPRINT.name, TEST_KPRINT_VERSION, "x64"));
+	assert.strictEqual(findTool(KPRINT.name, TEST_KPRINT_VERSION, "x64"), cached);
+	assert.strictEqual(await readFile(join(cached, KPRINT.name), "utf8"), "binary");
 	assert.strictEqual(await readFile(join(cached, "nested", "metadata"), "utf8"), "metadata");
 });
 
@@ -42,7 +42,7 @@ describe("downloadTool", () => {
 		});
 		const sleep = t.mock.fn(async () => {});
 
-		const downloaded = await downloadTool(`https://example.com/${TEST_DPRINT_ASSET}`, { fetch, sleep });
+		const downloaded = await downloadTool(`https://example.com/${TEST_KPRINT_ASSET}`, { fetch, sleep });
 
 		assert.strictEqual(await readFile(downloaded, "utf8"), "dprint binary");
 		assert.strictEqual(fetch.mock.callCount(), 2);
@@ -56,7 +56,7 @@ describe("downloadTool", () => {
 		const fetch = t.mock.fn(async () => new Response("forbidden", { status: 403 }));
 		const sleep = t.mock.fn(async () => {});
 
-		await assert.rejects(downloadTool(`https://example.com/${TEST_DPRINT_ASSET}`, { fetch, sleep }), {
+		await assert.rejects(downloadTool(`https://example.com/${TEST_KPRINT_ASSET}`, { fetch, sleep }), {
 			message: "Download failed with HTTP 403",
 		});
 		assert.strictEqual(fetch.mock.callCount(), 1);
@@ -69,12 +69,12 @@ test("extracts a downloaded ZIP archive", async () => {
 	const root = await context.temporaryDirectory("kprint-tool-");
 	context.setEnvironment(ENVIRONMENT.runnerTemporaryDirectory, root);
 	const contents = join(root, "contents");
-	const archive = join(root, TEST_DPRINT_ASSET);
+	const archive = join(root, TEST_KPRINT_ASSET);
 	await mkdir(contents);
-	await writeFile(join(contents, DPRINT.name), "binary");
-	await execFileAsync("zip", ["-q", archive, DPRINT.name], { cwd: contents });
+	await writeFile(join(contents, KPRINT.name), "binary");
+	await execFileAsync("zip", ["-q", archive, KPRINT.name], { cwd: contents });
 
 	const extracted = await extractZip(archive);
 
-	assert.strictEqual(await readFile(join(extracted, DPRINT.name), "utf8"), "binary");
+	assert.strictEqual(await readFile(join(extracted, KPRINT.name), "utf8"), "binary");
 });

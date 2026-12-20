@@ -25,7 +25,7 @@ import {
 	type PreparedConfigRoots,
 	resolveConfigGraph,
 } from "#lib/config";
-import { ACTION_INPUT, ACTION_OUTPUT, ACTION_STATE, ACTION_VALUE, DPRINT, ENVIRONMENT } from "#lib/contracts";
+import { ACTION_INPUT, ACTION_OUTPUT, ACTION_STATE, ACTION_VALUE, ENVIRONMENT, KPRINT } from "#lib/contracts";
 import { describeError } from "#lib/error";
 import { installKprint } from "#lib/install";
 import {
@@ -81,7 +81,7 @@ const restorePluginCache = async (
 	}
 
 	if (config.hasRemote) {
-		await rm(join(cacheDir, DPRINT.remoteCacheDirectory), { recursive: true, force: true });
+		await rm(join(cacheDir, KPRINT.remoteCacheDirectory), { recursive: true, force: true });
 		debug("Cleared restored remote files before plugin warmup");
 	}
 	if (await warmupPlugins(binaryPath, configRoots, { debug: debugEnabled })) {
@@ -93,9 +93,9 @@ export const run = async (): Promise<void> => {
 	let preparedConfig: PreparedConfigRoots | undefined;
 	try {
 		const kprintVersion = getInput(ACTION_INPUT.kprintVersion);
-		const versionInput = kprintVersion !== "" && kprintVersion.toLowerCase() !== DPRINT.latestVersion
+		const versionInput = kprintVersion !== "" && kprintVersion.toLowerCase() !== KPRINT.latestVersion
 			? kprintVersion
-			: getInput(ACTION_INPUT.dprintVersion) || DPRINT.latestVersion;
+			: getInput(ACTION_INPUT.dprintVersion) || KPRINT.latestVersion;
 		const repository = parseRepository(getInput(ACTION_INPUT.repository));
 		const token = getInput(ACTION_INPUT.token);
 		if (token !== "") setSecret(token);
@@ -165,7 +165,7 @@ export const run = async (): Promise<void> => {
 			const reviewSupported = reviewEnabled && await supportsReviewDiffs(location);
 			if (reviewEnabled && !reviewSupported) {
 				warning(
-					"Formatting review skipped: the installed binary does not advertise JSON unified diffs; using regular check annotations",
+					"Formatting review skipped: installed kprint does not advertise JSON unified diffs; using regular check annotations",
 				);
 			}
 			const checkRoots = configPathInput === "" && preparedConfig?.materialized !== true

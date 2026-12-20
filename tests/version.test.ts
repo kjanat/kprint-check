@@ -2,15 +2,15 @@ import assert from "node:assert/strict";
 import type { OutgoingHttpHeaders } from "node:http";
 import { describe, test } from "node:test";
 
-import { DPRINT } from "#lib/contracts";
+import { KPRINT } from "#lib/contracts";
 import { GITHUB_API, githubApiHeaders } from "#lib/github";
 import { parseRepository } from "#lib/repository";
 import { resolveRelease, specifiedVersion } from "#lib/version";
-import { releaseAsset, TEST_DPRINT_ASSET, TEST_DPRINT_VERSION } from "#test/helpers";
+import { releaseAsset, TEST_KPRINT_ASSET, TEST_KPRINT_VERSION } from "#test/helpers";
 
 const release = {
-	tag_name: TEST_DPRINT_VERSION,
-	assets: [releaseAsset(TEST_DPRINT_ASSET)],
+	tag_name: TEST_KPRINT_VERSION,
+	assets: [releaseAsset(TEST_KPRINT_ASSET)],
 };
 
 const successfulClient = () => {
@@ -26,8 +26,8 @@ const successfulClient = () => {
 };
 
 const normalizationCases = [
-	{ label: "explicit version", input: ` ${TEST_DPRINT_VERSION} `, expected: TEST_DPRINT_VERSION },
-	{ label: "latest", input: DPRINT.latestVersion, expected: undefined },
+	{ label: "explicit version", input: ` ${TEST_KPRINT_VERSION} `, expected: TEST_KPRINT_VERSION },
+	{ label: "latest", input: KPRINT.latestVersion, expected: undefined },
 	{ label: "case-insensitive latest", input: " LATEST ", expected: undefined },
 	{ label: "empty input", input: "", expected: undefined },
 ];
@@ -51,9 +51,9 @@ describe("resolveRelease", () => {
 	test("authenticates release metadata requests", async () => {
 		const { client, requests } = successfulClient();
 
-		assert.deepStrictEqual(await resolveRelease(TEST_DPRINT_VERSION, "test-token", client), release);
+		assert.deepStrictEqual(await resolveRelease(TEST_KPRINT_VERSION, "test-token", client), release);
 		assert.deepStrictEqual(requests, [{
-			url: `${GITHUB_API.baseUrl}/repos/kjanat/kprint/releases/tags/${TEST_DPRINT_VERSION}`,
+			url: `${GITHUB_API.baseUrl}/repos/kjanat/kprint/releases/tags/${TEST_KPRINT_VERSION}`,
 			headers: githubApiHeaders("test-token"),
 		}]);
 	});
@@ -61,18 +61,18 @@ describe("resolveRelease", () => {
 	test("requests the latest release without an authorization header", async () => {
 		const { client, requests } = successfulClient();
 
-		assert.deepStrictEqual(await resolveRelease(DPRINT.latestVersion, "", client), release);
+		assert.deepStrictEqual(await resolveRelease(KPRINT.latestVersion, "", client), release);
 		assert.deepStrictEqual(requests, [{
-			url: `${GITHUB_API.baseUrl}/repos/kjanat/kprint/releases/${DPRINT.latestVersion}`,
+			url: `${GITHUB_API.baseUrl}/repos/kjanat/kprint/releases/${KPRINT.latestVersion}`,
 			headers: githubApiHeaders(),
 		}]);
 	});
 
 	test("rejects malformed release metadata", async () => {
 		const http = {
-			getJson: async <T>() => ({ statusCode: 200, result: { tag_name: TEST_DPRINT_VERSION, assets: [{}] } as T }),
+			getJson: async <T>() => ({ statusCode: 200, result: { tag_name: TEST_KPRINT_VERSION, assets: [{}] } as T }),
 		};
-		await assert.rejects(resolveRelease(DPRINT.latestVersion, "", http), {
+		await assert.rejects(resolveRelease(KPRINT.latestVersion, "", http), {
 			message: "Failed to resolve kprint release latest (HTTP 200)",
 		});
 	});

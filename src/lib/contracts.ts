@@ -51,7 +51,7 @@ export const ENVIRONMENT = {
 	runnerToolCache: "RUNNER_TOOL_CACHE",
 } as const;
 
-export const DPRINT = {
+export const KPRINT = {
 	binaryCacheVersion: 2,
 	checkFailureExitCode: 20,
 	checksumAsset: "SHASUMS256.txt",
@@ -65,7 +65,8 @@ export const DPRINT = {
 	},
 	latestVersion: "latest",
 	logLevel: { debug: "debug" },
-	name: "dprint",
+	name: "kprint",
+	legacyBinaryName: "dprint",
 	/** The names a release's archives and binaries go by, preferred first: kjanat/kprint's
 	 * releases have `kprint-<target>.zip` (and `dprint-<target>.zip` for older installers),
 	 * upstream dprint's only `dprint-<target>.zip`. */

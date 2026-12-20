@@ -8,7 +8,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 
 import { debug, setSecret } from "#lib/actions";
-import { DPRINT, ENVIRONMENT, RUNTIME_OS } from "#lib/contracts";
+import { ENVIRONMENT, KPRINT, RUNTIME_OS } from "#lib/contracts";
 import { execFileAsync } from "#lib/exec";
 import { GITHUB_API } from "#lib/github";
 import { requestWithRetry } from "#lib/http";
@@ -117,7 +117,7 @@ const compression = async (execute: Execute): Promise<Compression> => {
 };
 
 export const cacheVersion = (paths: readonly string[], method: Compression): string =>
-	createHash(DPRINT.sha256Algorithm).update([...paths, method, VERSION_SALT].join("|")).digest("hex");
+	createHash(KPRINT.sha256Algorithm).update([...paths, method, VERSION_SALT].join("|")).digest("hex");
 
 const workspace = (environment: Environment): string => environment[ENVIRONMENT.githubWorkspace] ?? process.cwd();
 

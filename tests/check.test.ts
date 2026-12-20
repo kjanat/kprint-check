@@ -12,9 +12,9 @@ import {
 	parseCheckAnnotations,
 	supportsReviewDiffs,
 } from "#lib/check";
-import { DPRINT, ENVIRONMENT } from "#lib/contracts";
+import { ENVIRONMENT, KPRINT } from "#lib/contracts";
 import type { FormattingDiff } from "#lib/suggestions";
-import { TEST_DPRINT_BINARY, useTestContext } from "#test/helpers";
+import { TEST_KPRINT_BINARY, useTestContext } from "#test/helpers";
 
 const context = useTestContext();
 const fixture = (stream: "stderr" | "stdout", name: string): string =>
@@ -30,11 +30,11 @@ test("probes actual check capabilities without sending new flags to older dprint
 		]
 	) {
 		const execute = t.mock.fn(async (_binary: string, _args: string[]) => ({ stdout: help }));
-		assert.equal(await supportsReviewDiffs(TEST_DPRINT_BINARY, execute), supported);
+		assert.equal(await supportsReviewDiffs(TEST_KPRINT_BINARY, execute), supported);
 		assert.deepEqual(execute.mock.calls[0]?.arguments[1], ["check", "--help"]);
 	}
 	assert.equal(
-		await supportsReviewDiffs(TEST_DPRINT_BINARY, async () => Promise.reject(new Error("help failed"))),
+		await supportsReviewDiffs(TEST_KPRINT_BINARY, async () => Promise.reject(new Error("help failed"))),
 		false,
 	);
 });
@@ -45,19 +45,19 @@ describe("buildCheckArgs", () => {
 			name: "uses auto-discovered config by default",
 			configPath: "",
 			additionalArgs: "",
-			expected: [DPRINT.command.check],
+			expected: [KPRINT.command.check],
 		},
 		{
 			name: "passes a config path as one argument",
 			configPath: "config files/dprint.json",
 			additionalArgs: "",
-			expected: [DPRINT.command.check, DPRINT.command.config, "config files/dprint.json"],
+			expected: [KPRINT.command.check, KPRINT.command.config, "config files/dprint.json"],
 		},
 		{
 			name: "passes a remote config URL unchanged",
 			configPath: "https://example.com/configs/dprint.json",
 			additionalArgs: "",
-			expected: [DPRINT.command.check, DPRINT.command.config, "https://example.com/configs/dprint.json"],
+			expected: [KPRINT.command.check, KPRINT.command.config, "https://example.com/configs/dprint.json"],
 		},
 		{
 			name: "parses quoted arguments without invoking a shell",
@@ -79,18 +79,18 @@ describe("buildCheckArgs", () => {
 
 	test("enables dprint debug logging without overriding an explicit log level", () => {
 		assert.deepStrictEqual(buildCheckArgs("", "", true), [
-			DPRINT.command.check,
-			DPRINT.command.logLevel,
-			DPRINT.logLevel.debug,
+			KPRINT.command.check,
+			KPRINT.command.logLevel,
+			KPRINT.logLevel.debug,
 		]);
-		assert.deepStrictEqual(buildCheckArgs("", `${DPRINT.command.logLevel} warn`, true), [
-			DPRINT.command.check,
-			DPRINT.command.logLevel,
+		assert.deepStrictEqual(buildCheckArgs("", `${KPRINT.command.logLevel} warn`, true), [
+			KPRINT.command.check,
+			KPRINT.command.logLevel,
 			"warn",
 		]);
-		assert.deepStrictEqual(buildCheckArgs("", `${DPRINT.command.logLevel}=error`, true), [
-			DPRINT.command.check,
-			`${DPRINT.command.logLevel}=error`,
+		assert.deepStrictEqual(buildCheckArgs("", `${KPRINT.command.logLevel}=error`, true), [
+			KPRINT.command.check,
+			`${KPRINT.command.logLevel}=error`,
 		]);
 	});
 });
@@ -192,12 +192,12 @@ test("runs dprint check with the constructed argv and replays output", async t =
 	const stdout = t.mock.method(process.stdout, "write", () => true);
 	const stderr = t.mock.method(process.stderr, "write", () => true);
 
-	await checkFormatting(TEST_DPRINT_BINARY, "config files/dprint.json", "--allow-no-files", { execute });
+	await checkFormatting(TEST_KPRINT_BINARY, "config files/dprint.json", "--allow-no-files", { execute });
 
 	assert.strictEqual(execute.mock.callCount(), 1);
 	assert.deepStrictEqual(execute.mock.calls[0]?.arguments, [
-		TEST_DPRINT_BINARY,
-		[DPRINT.command.check, DPRINT.command.config, "config files/dprint.json", "--allow-no-files"],
+		TEST_KPRINT_BINARY,
+		[KPRINT.command.check, KPRINT.command.config, "config files/dprint.json", "--allow-no-files"],
 		{ maxBuffer: 64 * 1024 * 1024 },
 	]);
 	assert.deepStrictEqual(stdout.mock.calls[0]?.arguments, ["checked\n"]);
@@ -207,17 +207,17 @@ test("runs dprint check with the constructed argv and replays output", async t =
 test("checks every explicit configuration", async t => {
 	const execute = t.mock.fn(async () => ({}));
 
-	await checkConfigurations(TEST_DPRINT_BINARY, ["first.json", "https://example.com/second.json"], "", { execute });
+	await checkConfigurations(TEST_KPRINT_BINARY, ["first.json", "https://example.com/second.json"], "", { execute });
 
 	assert.strictEqual(execute.mock.callCount(), 2);
 	assert.deepStrictEqual(execute.mock.calls[0]?.arguments, [
-		TEST_DPRINT_BINARY,
-		[DPRINT.command.check, DPRINT.command.config, "first.json"],
+		TEST_KPRINT_BINARY,
+		[KPRINT.command.check, KPRINT.command.config, "first.json"],
 		{ maxBuffer: 64 * 1024 * 1024 },
 	]);
 	assert.deepStrictEqual(execute.mock.calls[1]?.arguments, [
-		TEST_DPRINT_BINARY,
-		[DPRINT.command.check, DPRINT.command.config, "https://example.com/second.json"],
+		TEST_KPRINT_BINARY,
+		[KPRINT.command.check, KPRINT.command.config, "https://example.com/second.json"],
 		{ maxBuffer: 64 * 1024 * 1024 },
 	]);
 });
@@ -240,13 +240,13 @@ test("annotates captured formatting failures from stdout and preserves both outp
 
 	context.setEnvironment(ENVIRONMENT.githubWorkspace, "/workspace");
 	await assert.rejects(
-		checkFormatting(TEST_DPRINT_BINARY, "", "", { execute, annotate, debug: true }),
+		checkFormatting(TEST_KPRINT_BINARY, "", "", { execute, annotate, debug: true }),
 		error => error === failure,
 	);
 
 	assert.deepStrictEqual(execute.mock.calls[1]?.arguments, [
-		TEST_DPRINT_BINARY,
-		[DPRINT.command.check, DPRINT.command.logLevel, DPRINT.logLevel.debug, DPRINT.command.listDifferent],
+		TEST_KPRINT_BINARY,
+		[KPRINT.command.check, KPRINT.command.logLevel, KPRINT.logLevel.debug, KPRINT.command.listDifferent],
 		{ maxBuffer: 64 * 1024 * 1024 },
 	]);
 	assert.strictEqual(annotate.mock.callCount(), 3);
@@ -281,7 +281,7 @@ test("does not annotate non-formatting failures", async t => {
 	t.mock.method(process.stderr, "write", () => true);
 
 	await assert.rejects(
-		checkFormatting(TEST_DPRINT_BINARY, "", "", { execute, annotate }),
+		checkFormatting(TEST_KPRINT_BINARY, "", "", { execute, annotate }),
 		error => error === failure,
 	);
 
@@ -300,7 +300,7 @@ test("can disable formatting annotations", async t => {
 	const stdout = t.mock.method(process.stdout, "write", () => true);
 
 	await assert.rejects(
-		checkFormatting(TEST_DPRINT_BINARY, "", "", { annotations: false, execute, annotate }),
+		checkFormatting(TEST_KPRINT_BINARY, "", "", { annotations: false, execute, annotate }),
 		error => error === failure,
 	);
 
@@ -321,7 +321,7 @@ test("review mode collects NDJSON diffs in one invocation even with annotations 
 	const found: FormattingDiff[] = [];
 	t.mock.method(process.stdout, "write", () => true);
 	await assert.rejects(
-		checkFormatting(TEST_DPRINT_BINARY, "", "--diff-format pretty --json", {
+		checkFormatting(TEST_KPRINT_BINARY, "", "--diff-format pretty --json", {
 			execute,
 			annotate,
 			annotations: false,
@@ -345,7 +345,7 @@ test("JSON check output still emits file and range annotations", async t => {
 	);
 	t.mock.method(process.stdout, "write", () => true);
 	await assert.rejects(
-		checkFormatting(TEST_DPRINT_BINARY, "", "--json", { execute, annotate }),
+		checkFormatting(TEST_KPRINT_BINARY, "", "--json", { execute, annotate }),
 		error => error === failure,
 	);
 	assert.equal(execute.mock.callCount(), 1);
@@ -360,7 +360,7 @@ test("JSON check output still emits file and range annotations", async t => {
 test("rejects review output modes that suppress diffs before invoking dprint", async t => {
 	const execute = t.mock.fn(async () => ({}));
 	await assert.rejects(
-		checkFormatting(TEST_DPRINT_BINARY, "", "--list-different", {
+		checkFormatting(TEST_KPRINT_BINARY, "", "--list-different", {
 			execute,
 			onDiffs: () => {},
 		}),
@@ -376,7 +376,7 @@ test("collects findings across all config roots while preserving formatting fail
 	const found: FormattingDiff[] = [];
 	t.mock.method(process.stdout, "write", () => true);
 	await assert.rejects(
-		checkConfigurations(TEST_DPRINT_BINARY, ["first.json", "second.toml"], "", {
+		checkConfigurations(TEST_KPRINT_BINARY, ["first.json", "second.toml"], "", {
 			execute,
 			annotations: false,
 			onDiffs: diffs => found.push(...diffs),
