@@ -73,8 +73,8 @@ export const resolveRelease = async (
 	if (response.statusCode === 404) {
 		throw new Error(
 			requested === undefined
-				? `No latest release found in ${repository.name}`
-				: `Release ${requested} was not found in ${repository.name}`,
+				? `Latest kprint release was not found`
+				: `kprint release ${requested} was not found`,
 		);
 	}
 	if (response.statusCode !== 200 || !isRelease(response.result)) {

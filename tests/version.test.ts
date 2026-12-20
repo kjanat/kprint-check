@@ -44,7 +44,7 @@ describe("resolveRelease", () => {
 			getJson: async () => ({ statusCode: 404, result: null }),
 		};
 		await assert.rejects(resolveRelease("99.0.0", "", http), {
-			message: "Release 99.0.0 was not found in kjanat/kprint",
+			message: "kprint release 99.0.0 was not found",
 		});
 	});
 

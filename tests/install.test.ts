@@ -81,12 +81,12 @@ test("installs each repository and exact tag independently, then reuses its own 
 		},
 	};
 	t.mock.module("#lib/tool", toolMock);
-	const { installFormatter } = await import("#lib/install");
+	const { installKprint } = await import("#lib/install");
 	const tag = "v0.56.1-fork.1";
-	const fork = await installFormatter(tag, true, "", parseRepository("kjanat/dprint"));
-	const upstream = await installFormatter(tag, true, "", parseRepository("dprint/dprint"));
-	const caseTag = await installFormatter(tag.toUpperCase(), true, "");
-	const slashTag = await installFormatter("fork/preview+1", true, "");
+	const fork = await installKprint(tag, true, "", parseRepository("kjanat/dprint"));
+	const upstream = await installKprint(tag, true, "", parseRepository("dprint/dprint"));
+	const caseTag = await installKprint(tag.toUpperCase(), true, "");
+	const slashTag = await installKprint("fork/preview+1", true, "");
 	for (const installed of [fork, upstream, caseTag, slashTag]) assert.strictEqual(installed.cacheHit, false);
 	assert.strictEqual(new Set([fork.location, upstream.location, caseTag.location, slashTag.location]).size, 4);
 	assert.deepStrictEqual(downloads, [
@@ -101,24 +101,24 @@ test("installs each repository and exact tag independently, then reuses its own 
 	assert.ok(upstream.location.endsWith(binaryName));
 	assert.strictEqual(existsSync(join(dirname(upstream.location), `kprint${extension}`)), false);
 	for (
-		const { repository, requested } of [
-			{ repository: "kjanat/kprint", requested: tag },
-			{ repository: "dprint/dprint", requested: tag },
-			{ repository: "kjanat/kprint", requested: tag.toUpperCase() },
-			{ repository: "kjanat/kprint", requested: "fork/preview+1" },
-		]
+		const [requested, repository] of [
+			[tag, "kjanat/kprint"],
+			[tag, "dprint/dprint"],
+			[tag.toUpperCase(), "kjanat/kprint"],
+			["fork/preview+1", "kjanat/kprint"],
+		] as const
 	) {
-		const cached = await installFormatter(requested, true, "", parseRepository(repository));
+		const cached = await installKprint(requested, true, "", parseRepository(repository));
 		assert.strictEqual(cached.cacheHit, true);
 		assert.strictEqual(await readFile(cached.location, "utf8"), "test binary");
 	}
 	assert.strictEqual(downloads.length, 4);
 	assert.strictEqual(requests.length, 4);
-	const uncached = await installFormatter(tag, false, "");
+	const uncached = await installKprint(tag, false, "");
 	assert.strictEqual(uncached.cacheHit, false);
 	assert.strictEqual(downloads.length, 5);
 
-	const latest = await installFormatter("latest", false, "", parseRepository("kjanat/dprint"));
+	const latest = await installKprint("latest", false, "", parseRepository("kjanat/dprint"));
 	assert.strictEqual(latest.version, "0.70.0");
 	assert.ok(latest.location.endsWith(`kprint${extension}`));
 	assert.strictEqual(await readFile(join(dirname(latest.location), binaryName), "utf8"), "test binary");

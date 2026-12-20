@@ -20,7 +20,7 @@ import { historicalKprintTag, resolveRelease, specifiedVersion } from "#lib/vers
 const installDir = (repository: ReleaseRepository): string =>
 	env[ENVIRONMENT.dprintInstallDirectory] ?? join(homedir(), `.${repository.cachePrefix}`);
 
-export const installFormatter = async (
+export const installKprint = async (
 	versionInput: string,
 	cacheEnabled: boolean,
 	token: string,

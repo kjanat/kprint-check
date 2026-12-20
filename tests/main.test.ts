@@ -61,7 +61,7 @@ test("main controls plugin and binary cache operations independently", async t =
 	const installMock = {
 		cache: false,
 		exports: {
-			installFormatter: async (version: string, binaryCache: boolean) => {
+			installKprint: async (version: string, binaryCache: boolean) => {
 				versions.push(version);
 				installations.push(binaryCache);
 				return { version: "0.56.1", location: join(root, "kprint"), platformKey: "test-platform", cacheHit: false };

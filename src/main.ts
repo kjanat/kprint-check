@@ -27,7 +27,7 @@ import {
 } from "#lib/config";
 import { ACTION_INPUT, ACTION_OUTPUT, ACTION_STATE, ACTION_VALUE, DPRINT, ENVIRONMENT } from "#lib/contracts";
 import { describeError } from "#lib/error";
-import { installFormatter } from "#lib/install";
+import { installKprint } from "#lib/install";
 import {
 	parseRepository,
 	PLUGIN_CACHE_ENVIRONMENT,
@@ -124,7 +124,7 @@ export const run = async (): Promise<void> => {
 		setOutput(ACTION_OUTPUT.pluginCacheHit, false);
 		setOutput(ACTION_OUTPUT.pluginCacheKey, "");
 
-		const { version, location, platformKey } = await installFormatter(
+		const { version, location, platformKey } = await installKprint(
 			versionInput,
 			binaryCacheEnabled,
 			token,

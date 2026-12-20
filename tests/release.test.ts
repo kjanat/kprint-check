@@ -192,7 +192,7 @@ $readme = Format-ReleaseReadme -RepositoryUrl 'https://github.com/kjanat/kprint-
 $readme | ConvertTo-Json -Compress
 `);
 		const readme = parseJsonString(output);
-		assert.ok(readme.includes("# kjanat/kprint-check v3.0.0"));
+		assert.ok(readme.includes("# kprint check v3.0.0"));
 		assert.ok(readme.includes("- uses: kjanat/kprint-check@v3.0.0"));
 		assert.ok(
 			readme.includes(

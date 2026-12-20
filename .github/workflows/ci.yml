@@ -12,7 +12,7 @@ concurrency:
 permissions: { contents: read }
 env:
   CACHE_TEST_CONFIG: ".cache-test-${{ github.run_id }}-${{ github.run_attempt }}.json"
-  DPRINT_VERSION: "0.56.1"
+  KPRINT_VERSION: "0.70.0"
   NODE_VERSION: "24"
 defaults: { run: { shell: pwsh } }
 jobs:
@@ -35,11 +35,10 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run knip
-      - name: dprint check (action)
+      - name: kprint check (action)
         uses: ./
         with: {
-          repository: dprint/dprint,
-          kprint-version: "${{ env.DPRINT_VERSION }}",
+          kprint-version: "${{ env.KPRINT_VERSION }}",
           config-path: dprint.json,
           cache: false,
         }
@@ -62,20 +61,20 @@ jobs:
         with: { name: action-dist, path: dist }
 
       - name: Check formatting
-        id: dprint
+        id: kprint
         uses: ./
-        with: { repository: dprint/dprint, kprint-version: "${{ env.DPRINT_VERSION }}", cache: false }
+        with: { kprint-version: "${{ env.KPRINT_VERSION }}", cache: false }
 
       - name: Verify installation outputs
-        env: { OUTPUTS: "${{ toJSON(steps.dprint.outputs) }}" }
+        env: { OUTPUTS: "${{ toJSON(steps.kprint.outputs) }}" }
         run: |
           $outputs = $env:OUTPUTS | ConvertFrom-Json
-          if ($outputs.version -ne $env:DPRINT_VERSION)        { throw "Wrong dprint version"  }
-          if (-not (Test-Path -LiteralPath $outputs.location)) { throw "Missing dprint binary" }
+          if ($outputs.version -ne $env:KPRINT_VERSION)        { throw "Wrong kprint version"  }
+          if (-not (Test-Path -LiteralPath $outputs.location)) { throw "Missing kprint binary" }
           if ($outputs.'cache-hit'        -ne "false")         { throw "Unexpected binary cache hit" }
           if ($outputs.'plugin-cache-hit' -ne "false")         { throw "Unexpected plugin cache hit" }
           if ($outputs.'plugin-cache-key' -ne "")              { throw "Unexpected plugin cache key" }
-          dprint --version
+          kprint --version
 
       - name: Make poorly formatted JSON file
         env: { BAD_JSON: '{"a": 1, "b": 2}' }
@@ -83,8 +82,7 @@ jobs:
       - name: Check formatting with excludes
         uses: ./
         with:
-          repository: dprint/dprint
-          kprint-version: ${{ env.DPRINT_VERSION }}
+          kprint-version: ${{ env.KPRINT_VERSION }}
           config-path: dprint.json
           args: --excludes poorly-formatted.json
           cache: false
@@ -131,18 +129,17 @@ jobs:
         run: |
           Copy-Item -LiteralPath dprint.json -Destination $env:CACHE_TEST_CONFIG
           [IO.File]::WriteAllText((Join-Path $PWD "poorly-formatted.json"), $env:BAD_JSON)
-      - id: dprint
+      - id: kprint
         continue-on-error: true
         uses: ./
         with:
-          repository: dprint/dprint
-          kprint-version: "${{ env.DPRINT_VERSION }}"
+          kprint-version: "${{ env.KPRINT_VERSION }}"
           config-path: "${{ env.CACHE_TEST_CONFIG }}"
           cache-binary: true
       - name: Verify cache miss and formatting failure
         env:
-          OUTCOME: "${{ steps.dprint.outcome }}"
-          OUTPUTS: "${{ toJSON(steps.dprint.outputs) }}"
+          OUTCOME: "${{ steps.kprint.outcome }}"
+          OUTPUTS: "${{ toJSON(steps.kprint.outputs) }}"
         run: |
           $outputs = $env:OUTPUTS | ConvertFrom-Json
           if ($env:OUTCOME -ne "failure")                      { throw "Expected formatting failure" }
@@ -160,15 +157,14 @@ jobs:
       - *download-action
       - name: Recreate unique config
         run: Copy-Item -LiteralPath dprint.json -Destination $env:CACHE_TEST_CONFIG
-      - id: dprint
+      - id: kprint
         uses: ./
         with:
-          repository: dprint/dprint
-          kprint-version: "${{ env.DPRINT_VERSION }}"
+          kprint-version: "${{ env.KPRINT_VERSION }}"
           config-path: "${{ env.CACHE_TEST_CONFIG }}"
           cache-binary: true
       - name: Verify exact cache hits
-        env: { OUTPUTS: "${{ toJSON(steps.dprint.outputs) }}" }
+        env: { OUTPUTS: "${{ toJSON(steps.kprint.outputs) }}" }
         run: |
           $outputs = $env:OUTPUTS | ConvertFrom-Json
           if ($outputs.'cache-hit'        -ne "true") { throw "Expected binary cache hit" }

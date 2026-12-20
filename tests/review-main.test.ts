@@ -54,7 +54,7 @@ test("main gates review flags by binary capabilities and preserves formatting st
 	const installMock = {
 		cache: false,
 		exports: {
-			installFormatter: async () => ({
+			installKprint: async () => ({
 				version: "test",
 				location: "/tools/kprint",
 				platformKey: "test",
