@@ -62,7 +62,12 @@ test("installs each repository and exact tag independently, then reuses its own 
 	t.mock.module("#lib/actions", actionsMock);
 	const execMock = {
 		cache: false,
-		exports: { execFileAsync: async () => ({ stdout: "dprint 0.56.1\n", stderr: "" }) },
+		exports: {
+			execFileAsync: async () => ({
+				stdout: downloads.at(-1)?.includes("/0.70.0/") ? "kprint 0.70.0\n" : "dprint 0.56.1\n",
+				stderr: "",
+			}),
+		},
 	};
 	t.mock.module("#lib/exec", execMock);
 	const toolMock = {
@@ -115,7 +120,9 @@ test("installs each repository and exact tag independently, then reuses its own 
 	assert.strictEqual(downloads.length, 5);
 
 	const latest = await installDprint("latest", false, "", parseRepository("kjanat/dprint"));
+	assert.strictEqual(latest.version, "0.70.0");
 	assert.ok(latest.location.endsWith(`kprint${extension}`));
+	assert.strictEqual(await readFile(join(dirname(latest.location), binaryName), "utf8"), "test binary");
 	assert.strictEqual(requests.at(-1), "https://api.github.com/repos/kjanat/kprint/releases/latest");
 	assert.strictEqual(
 		downloads.at(-1),
