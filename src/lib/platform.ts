@@ -70,7 +70,7 @@ export const selectReleaseAsset = (assets: readonly ReleaseAsset[], target: Runt
 
 	const published = assets.filter(candidate => candidate.name.endsWith(".zip")).map(candidate => candidate.name).sort();
 	throw new Error(
-		`No release ZIP matches ${target.os}-${target.cpu}. Tried: ${candidates.join(", ") || "none"}. Published ZIPs: ${
+		`No kprint release ZIP matches ${target.os}-${target.cpu}. Tried: ${candidates.join(", ") || "none"}. Published ZIPs: ${
 			published.join(", ") || "none"
 		}`,
 	);

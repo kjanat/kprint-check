@@ -1,7 +1,7 @@
 # kprint check
 
 This action installs kprint, caches its plugins, then runs `kprint check`. Binary caching is optional.
-Formatting failures are emitted as GitHub file annotations while retaining the formatter's diff in the job log.
+Formatting failures are emitted as GitHub file annotations while retaining the kprint's diff in the job log.
 Set `annotations` to `false` to retain only the job-log output.
 
 ## Usage
@@ -39,7 +39,7 @@ To cache the binary while disabling plugin caching:
 ```
 
 GitHub Enterprise Server does not provide the cache service this action uses.
-On GHES the action installs the formatter without caching.
+On GHES the action installs kprint without caching.
 
 ### Install only
 
@@ -101,7 +101,7 @@ Releases come from `kjanat/kprint` by default. To install upstream dprint:
 ```
 
 `repository` accepts a GitHub `owner/repo`. Binary and plugin caches, tool-cache entries, and installation paths are
-scoped to that repository. The legacy name `kjanat/dprint` resolves to `kjanat/kprint`. The repository must publish compatible formatter ZIP assets and SHA-256 digests or `SHASUMS256.txt`.
+scoped to that repository. The legacy name `kjanat/dprint` resolves to `kjanat/kprint`. The repository must publish compatible kprint or historical dprint ZIP assets and SHA-256 digests or `SHASUMS256.txt`.
 `kprint-version` accepts an exact release tag, including fork and prerelease tags, without rewriting it. `latest`
 selects the repository's latest stable release. `dprint-version` is a deprecated alias; if both inputs are set, `kprint-version` wins.
 
@@ -166,7 +166,7 @@ E.g. to only check changed files:
 
 | Input            | Default         | Description                                           |
 | ---------------- | --------------- | ----------------------------------------------------- |
-| `kprint-version` | latest          | Formatter release tag to install                      |
+| `kprint-version` | latest          | kprint release tag to install                      |
 | `repository`     | `kjanat/kprint` | GitHub repository containing dprint releases          |
 | `token`          | `github.token`  | Used for release metadata and optional PR reviews     |
 | `cache`          | `true`          | Cache the plugin store (`DPRINT_CACHE_DIR`)           |

@@ -5,11 +5,11 @@ description: "Install kprint with caching, then check source formatting"
 author: "kjanat"
 inputs:
   repository:
-    description: "GitHub repository containing formatter releases"
+    description: "GitHub repository containing kprint releases"
     required: false
     default: "kjanat/kprint"
   kprint-version:
-    description: "Exact formatter release tag (e.g. 0.70.0), or latest (the default)"
+    description: "Exact kprint release tag (e.g. 0.70.0), or latest (the default)"
     required: false
     default: "latest"
     example:
@@ -24,19 +24,19 @@ inputs:
     required: false
     default: "${{ github.token }}"
   cache:
-    description: "Cache the formatter plugin store (DPRINT_CACHE_DIR)"
+    description: "Cache the kprint plugin store (DPRINT_CACHE_DIR)"
     required: false
     default: "true"
   cache-binary:
-    description: "Cache the formatter binary via tool-cache and Actions cache"
+    description: "Cache the kprint binary via tool-cache and Actions cache"
     required: false
     default: "false"
   install-only:
-    description: "Install the formatter and populate its caches without checking files"
+    description: "Install the kprint and populate its caches without checking files"
     required: false
     default: "false"
   config-path:
-    description: "Formatter config path(s), glob(s), or remote HTTP(S) URL(s)"
+    description: "kprint config path(s), glob(s), or remote HTTP(S) URL(s)"
     required: false
     default: ""
   annotations:
@@ -48,20 +48,20 @@ inputs:
     required: false
     default: "false"
   args:
-    description: "Additional arguments to pass to the formatter's check command"
+    description: "Additional arguments to pass to the kprint check"
     required: false
     default: ""
 outputs:
   version:
-    description: "Installed formatter version"
+    description: "Installed kprint version"
   location:
-    description: "Path to the installed formatter"
+    description: "Path to the installed kprint"
   cache-hit:
-    description: "Whether the formatter binary was restored from cache"
+    description: "Whether the kprint binary was restored from cache"
   plugin-cache-hit:
     description: "Whether the plugin cache was restored with an exact key"
   plugin-cache-key:
-    description: "Cache key used for formatter plugins"
+    description: "Cache key used for kprint plugins"
 runs:
   using: "node24"
   main: "dist/main.mjs"

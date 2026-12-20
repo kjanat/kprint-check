@@ -77,7 +77,7 @@ describe("action metadata", () => {
 	});
 
 	const defaults = [
-		[ACTION_INPUT.kprintVersion, ""],
+		[ACTION_INPUT.kprintVersion, "latest"],
 		[ACTION_INPUT.dprintVersion, ""],
 		[ACTION_INPUT.repository, "kjanat/kprint"],
 		[ACTION_INPUT.token, "${{ github.token }}"],

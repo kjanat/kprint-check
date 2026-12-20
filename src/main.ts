@@ -158,11 +158,11 @@ export const run = async (): Promise<void> => {
 		} else if (cacheEnabled) info("GitHub Actions cache is unavailable; skipping plugin cache");
 
 		if (!installOnly) {
-			debug("Running formatter check");
+			debug("Running kprint check");
 			const reviewSupported = reviewEnabled && await supportsReviewDiffs(location);
 			if (reviewEnabled && !reviewSupported) {
 				warning(
-					"Formatting review skipped: the installed formatter does not advertise JSON unified diffs; using regular check annotations",
+					"Formatting review skipped: the installed kprint binary does not advertise JSON unified diffs; using regular check annotations",
 				);
 			}
 			const checkRoots = configPathInput === "" && preparedConfig?.materialized !== true
@@ -205,7 +205,7 @@ export const run = async (): Promise<void> => {
 					}
 				}
 			}
-		} else info("Formatter installed; check skipped because install-only is true");
+		} else info("kprint installed; check skipped because install-only is true");
 	} catch (error) {
 		if (isFormattingFailure(error)) process.exitCode = 1;
 		else setFailed(describeError(error));

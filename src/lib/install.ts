@@ -64,7 +64,7 @@ export const installFormatter = async (
 	debug(`Binary install directory: ${binDir}`);
 	debug(`Binary cache key: ${binaryKey}; Actions cache enabled: ${useActionsCache}`);
 
-	if (cacheEnabled && !useActionsCache) info("GitHub Actions cache is unavailable; downloading the formatter directly");
+	if (cacheEnabled && !useActionsCache) info("GitHub Actions cache is unavailable; downloading from the release directly");
 	if (useActionsCache) {
 		try {
 			const hitKey = await restoreCache([binDir], binaryKey);
@@ -75,7 +75,7 @@ export const installFormatter = async (
 				return await finalize(restoredBinary, true, target.cacheKey);
 			}
 		} catch (error) {
-			warning(`Failed to restore formatter binary cache: ${describeError(error)}`);
+			warning(`Failed to restore kprint binary cache: ${describeError(error)}`);
 		}
 	}
 

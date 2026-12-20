@@ -15,7 +15,7 @@ declare const action: Readonly<{
 	author: "kjanat";
 	inputs: Readonly<{
 		repository: ActionInput<"kjanat/kprint">;
-		"kprint-version": ActionInput<"">;
+		"kprint-version": ActionInput<"latest">;
 		"dprint-version": ActionInput<"">;
 		token: ActionInput<"${{ github.token }}">;
 		cache: ActionInput<"true">;
