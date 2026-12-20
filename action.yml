@@ -9,7 +9,7 @@ inputs:
     required: false
     default: "kjanat/kprint"
   kprint-version:
-    description: "Exact kprint release tag (e.g. 0.70.0), or latest (the default)"
+    description: "Exact kprint release tag"
     required: false
     default: "latest"
     example:
