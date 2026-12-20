@@ -1,38 +1,40 @@
 # yaml-language-server: $schema=https://www.schemastore.org/github-action.json
 ---
-name: "dprint-check-action"
-description: "Install dprint with caching, then check source formatting"
+name: "Kprint Check"
+description: "Install Kprint with caching, then check source formatting"
 author: "kjanat"
 inputs:
   repository:
     description: "GitHub repository containing formatter releases"
     required: false
     default: "kjanat/kprint"
-  dprint-version:
-    description: Specific kprint version to use
-    example:
-      - "0.70.0"
+  kprint-version:
+    description: "Exact formatter release tag (e.g. 0.70.0), or latest (the default)"
     required: false
-    default: "latest"
-    deprecationMessage: bruv.
+    default: ""
+  dprint-version:
+    description: "Deprecated alias for kprint-version"
+    required: false
+    default: ""
+    deprecationMessage: "Use kprint-version instead of dprint-version."
   token:
     description: "GitHub token used for release metadata and optional PR reviews"
     required: false
     default: "${{ github.token }}"
   cache:
-    description: "Cache the dprint plugin store (DPRINT_CACHE_DIR)"
+    description: "Cache the formatter plugin store (DPRINT_CACHE_DIR)"
     required: false
     default: "true"
   cache-binary:
-    description: "Cache the dprint binary via tool-cache and Actions cache"
+    description: "Cache the formatter binary via tool-cache and Actions cache"
     required: false
     default: "false"
   install-only:
-    description: "Install dprint and populate its caches without running dprint check"
+    description: "Install the formatter and populate its caches without checking files"
     required: false
     default: "false"
   config-path:
-    description: "dprint config path(s), glob(s), or remote HTTP(S) URL(s)"
+    description: "Formatter config path(s), glob(s), or remote HTTP(S) URL(s)"
     required: false
     default: ""
   annotations:
@@ -44,20 +46,20 @@ inputs:
     required: false
     default: "false"
   args:
-    description: "Additional arguments to pass to dprint check"
+    description: "Additional arguments to pass to the formatter's check command"
     required: false
     default: ""
 outputs:
   version:
-    description: "Installed dprint version"
+    description: "Installed formatter version"
   location:
-    description: "Path to the installed dprint binary"
+    description: "Path to the installed formatter"
   cache-hit:
-    description: "Whether the dprint binary was restored from cache"
+    description: "Whether the formatter binary was restored from cache"
   plugin-cache-hit:
     description: "Whether the plugin cache was restored with an exact key"
   plugin-cache-key:
-    description: "Cache key used for dprint plugins"
+    description: "Cache key used for formatter plugins"
 runs:
   using: "node24"
   main: "dist/main.mjs"
