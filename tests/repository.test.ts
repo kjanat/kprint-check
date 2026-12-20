@@ -44,6 +44,17 @@ describe("release repository", () => {
 		);
 	});
 
+	test("prefers KPRINT_CACHE_DIR for kprint and keeps the dprint fallback", () => {
+		const primary = join(import.meta.dirname, "primary");
+		const legacy = join(import.meta.dirname, "legacy");
+		const env = { KPRINT_CACHE_DIR: primary, DPRINT_CACHE_DIR: legacy };
+		const kprint = parseRepository();
+		const dprint = parseRepository("dprint/dprint");
+		assert.equal(resolvePluginCacheDirectory(kprint, env).directory, join(primary, "kjanat_kprint"));
+		assert.equal(resolvePluginCacheDirectory(dprint, env).directory, join(legacy, "dprint_dprint"));
+		assert.equal(resolvePluginCacheDirectory(kprint, { ...env, KPRINT_CACHE_DIR: " " }).root, legacy);
+	});
+
 	test("isolates sequential invocations without nesting and respects a changed cache root", () => {
 		const root = join(import.meta.dirname, "cache");
 		const fork = resolvePluginCacheDirectory(parseRepository(), { DPRINT_CACHE_DIR: root });

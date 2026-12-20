@@ -1,6 +1,8 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
 
+import { ENVIRONMENT } from "#lib/contracts";
+
 export const PLUGIN_CACHE_ENVIRONMENT = {
 	root: "DPRINT_ACTION_CACHE_ROOT",
 	path: "DPRINT_ACTION_CACHE_PATH",
@@ -28,11 +30,14 @@ export function parseRepository(input = KPRINT_REPOSITORY): ReleaseRepository {
 export function resolvePluginCacheDirectory(
 	repository: ReleaseRepository,
 	environment: Readonly<Record<string, string | undefined>>,
+	usesKprintCache = repository.cachePrefix === "kprint",
 ): { root: string; directory: string } {
-	const configured = environment["DPRINT_CACHE_DIR"];
+	const primary = usesKprintCache ? environment[ENVIRONMENT.kprintCacheDirectory] : undefined;
+	const legacy = environment[ENVIRONMENT.dprintCacheDirectory];
+	const configured = primary?.trim() ? primary : legacy?.trim() ? legacy : undefined;
 	const inheritedRoot = configured !== undefined && configured === environment[PLUGIN_CACHE_ENVIRONMENT.path]
 		? environment[PLUGIN_CACHE_ENVIRONMENT.root]
 		: undefined;
-	const root = inheritedRoot ?? configured ?? join(homedir(), ".cache", repository.cachePrefix);
+	const root = inheritedRoot ?? configured ?? join(homedir(), ".cache", usesKprintCache ? "kprint" : "dprint");
 	return { root, directory: join(root, repository.cacheKey) };
 }

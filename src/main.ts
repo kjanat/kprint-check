@@ -107,9 +107,6 @@ export const run = async (): Promise<void> => {
 		const annotationsEnabled = getInput(ACTION_INPUT.annotations) !== ACTION_VALUE.false;
 		const reviewEnabled = getInput(ACTION_INPUT.review) === ACTION_VALUE.true;
 		const debugEnabled = isDebug();
-		const { root: cacheRoot, directory: cacheDir } = resolvePluginCacheDirectory(repository, env);
-		exportVariable(PLUGIN_CACHE_ENVIRONMENT.root, cacheRoot);
-		exportVariable(PLUGIN_CACHE_ENVIRONMENT.path, cacheDir);
 		debug(
 			`Inputs: ${ACTION_INPUT.repository}=${repository.name}; ${ACTION_INPUT.kprintVersion}=${versionInput}; ${ACTION_INPUT.token}=${
 				token === "" ? "not provided" : "provided"
@@ -119,8 +116,6 @@ export const run = async (): Promise<void> => {
 				additionalArgs === "" ? "none" : "provided"
 			}`,
 		);
-		debug(`Plugin cache directory: ${cacheDir}`);
-		exportVariable(ENVIRONMENT.dprintCacheDirectory, cacheDir);
 		setOutput(ACTION_OUTPUT.pluginCacheHit, false);
 		setOutput(ACTION_OUTPUT.pluginCacheKey, "");
 
@@ -130,11 +125,18 @@ export const run = async (): Promise<void> => {
 			token,
 			repository,
 		);
+		const isKprint = /^kprint(?:\.exe)?$/iu.test(basename(location));
+		const usesKprintCache = isKprint || repository.cachePrefix === "kprint";
+		const { root: cacheRoot, directory: cacheDir } = resolvePluginCacheDirectory(repository, env, usesKprintCache);
+		exportVariable(PLUGIN_CACHE_ENVIRONMENT.root, cacheRoot);
+		exportVariable(PLUGIN_CACHE_ENVIRONMENT.path, cacheDir);
+		if (usesKprintCache) exportVariable(ENVIRONMENT.kprintCacheDirectory, cacheDir);
+		exportVariable(ENVIRONMENT.dprintCacheDirectory, cacheDir);
+		debug(`Plugin cache directory: ${cacheDir}`);
 		const cacheAvailable = cacheEnabled && isCacheAvailable();
 		let config: ConfigGraph | undefined;
 		let configRoots: readonly string[] = [];
 		if (!installOnly || cacheAvailable) {
-			const isKprint = /^kprint(?:\.exe)?$/iu.test(basename(location));
 			configRoots = await findConfigFiles(configPathInput || undefined, isKprint);
 			if (configPathInput !== "" && configRoots.length === 0) {
 				throw new Error("config-path did not match any kprint configuration");

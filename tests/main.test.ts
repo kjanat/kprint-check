@@ -13,10 +13,18 @@ const context = useTestContext();
 
 test("main controls plugin and binary cache operations independently", async t => {
 	const root = await context.temporaryDirectory("kprint-check-main-");
-	for (const name of [ENVIRONMENT.dprintCacheDirectory, PLUGIN_CACHE_ENVIRONMENT.root, PLUGIN_CACHE_ENVIRONMENT.path]) {
+	for (
+		const name of [
+			ENVIRONMENT.kprintCacheDirectory,
+			ENVIRONMENT.dprintCacheDirectory,
+			PLUGIN_CACHE_ENVIRONMENT.root,
+			PLUGIN_CACHE_ENVIRONMENT.path,
+		]
+	) {
 		context.setEnvironment(name, undefined);
 	}
-	context.setEnvironment(ENVIRONMENT.dprintCacheDirectory, join(root, "plugins"));
+	context.setEnvironment(ENVIRONMENT.kprintCacheDirectory, join(root, "plugins"));
+	context.setEnvironment(ENVIRONMENT.dprintCacheDirectory, join(root, "legacy-plugins"));
 	const configPath = join(root, "dprint.toml");
 	await writeFile(configPath, "plugins = []");
 	const inputs: Record<string, string> = {
@@ -81,6 +89,8 @@ test("main controls plugin and binary cache operations independently", async t =
 	t.mock.module("#lib/warmup", warmupMock);
 	const { run } = await import("#main");
 	await run(); // Drain the entrypoint's automatic invocation before checking each case.
+	assert.equal(process.env.KPRINT_CACHE_DIR, join(root, "plugins", "kjanat_kprint"));
+	assert.equal(process.env.DPRINT_CACHE_DIR, process.env.KPRINT_CACHE_DIR);
 	for (
 		const [current, legacy, expected] of [
 			["", "", "latest"],

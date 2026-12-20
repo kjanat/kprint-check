@@ -38,6 +38,7 @@ export const ENVIRONMENT = {
 	actionsCacheMode: "ACTIONS_CACHE_MODE",
 	actionsResultsUrl: "ACTIONS_RESULTS_URL",
 	actionsRuntimeToken: "ACTIONS_RUNTIME_TOKEN",
+	kprintCacheDirectory: "KPRINT_CACHE_DIR",
 	dprintCacheDirectory: "DPRINT_CACHE_DIR",
 	dprintInstallDirectory: "DPRINT_INSTALL",
 	githubEnvironmentFile: "GITHUB_ENV",

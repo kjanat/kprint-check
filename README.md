@@ -150,7 +150,7 @@ Pass extra `kprint check` flags in `args`:
 | `kprint-version` | latest          | kprint release tag to install                         |
 | `repository`     | `kjanat/kprint` | GitHub repository containing kprint releases          |
 | `token`          | `github.token`  | Used for release metadata and optional PR reviews     |
-| `cache`          | `true`          | Cache the plugin store (`DPRINT_CACHE_DIR`)           |
+| `cache`          | `true`          | Cache the plugin store (`KPRINT_CACHE_DIR`)           |
 | `cache-binary`   | `false`         | Cache the binary via tool-cache and Actions cache     |
 | `install-only`   | `false`         | Install without running `kprint check`                |
 | `config-path`    | auto-discovered | Config path(s), glob(s), or HTTP(S) URL(s)            |
