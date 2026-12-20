@@ -43,7 +43,6 @@ test("installs each repository and exact tag independently, then reuses its own 
 		const repository = match?.[1];
 		const tag = match?.[2] ?? "0.70.0";
 		assert.ok(repository !== undefined);
-		// Kprint 0.70.0 publishes no dprint-named ZIPs.
 		const binaries = repository === "dprint/dprint" ? ["dprint"] : ["kprint"];
 		return Response.json({
 			tag_name: decodeURIComponent(tag),
@@ -82,12 +81,12 @@ test("installs each repository and exact tag independently, then reuses its own 
 		},
 	};
 	t.mock.module("#lib/tool", toolMock);
-	const { installDprint } = await import("#lib/install");
+	const { installFormatter } = await import("#lib/install");
 	const tag = "v0.56.1-fork.1";
-	const fork = await installDprint(tag, true, "", parseRepository("kjanat/dprint"));
-	const upstream = await installDprint(tag, true, "", parseRepository("dprint/dprint"));
-	const caseTag = await installDprint(tag.toUpperCase(), true, "");
-	const slashTag = await installDprint("fork/preview+1", true, "");
+	const fork = await installFormatter(tag, true, "", parseRepository("kjanat/dprint"));
+	const upstream = await installFormatter(tag, true, "", parseRepository("dprint/dprint"));
+	const caseTag = await installFormatter(tag.toUpperCase(), true, "");
+	const slashTag = await installFormatter("fork/preview+1", true, "");
 	for (const installed of [fork, upstream, caseTag, slashTag]) assert.strictEqual(installed.cacheHit, false);
 	assert.strictEqual(new Set([fork.location, upstream.location, caseTag.location, slashTag.location]).size, 4);
 	assert.deepStrictEqual(downloads, [
@@ -109,17 +108,17 @@ test("installs each repository and exact tag independently, then reuses its own 
 			{ repository: "kjanat/kprint", requested: "fork/preview+1" },
 		]
 	) {
-		const cached = await installDprint(requested, true, "", parseRepository(repository));
+		const cached = await installFormatter(requested, true, "", parseRepository(repository));
 		assert.strictEqual(cached.cacheHit, true);
 		assert.strictEqual(await readFile(cached.location, "utf8"), "test binary");
 	}
 	assert.strictEqual(downloads.length, 4);
 	assert.strictEqual(requests.length, 4);
-	const uncached = await installDprint(tag, false, "");
+	const uncached = await installFormatter(tag, false, "");
 	assert.strictEqual(uncached.cacheHit, false);
 	assert.strictEqual(downloads.length, 5);
 
-	const latest = await installDprint("latest", false, "", parseRepository("kjanat/dprint"));
+	const latest = await installFormatter("latest", false, "", parseRepository("kjanat/dprint"));
 	assert.strictEqual(latest.version, "0.70.0");
 	assert.ok(latest.location.endsWith(`kprint${extension}`));
 	assert.strictEqual(await readFile(join(dirname(latest.location), binaryName), "utf8"), "test binary");

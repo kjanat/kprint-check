@@ -39,7 +39,7 @@ jobs:
         uses: ./
         with: {
           repository: dprint/dprint,
-          dprint-version: "${{ env.DPRINT_VERSION }}",
+          kprint-version: "${{ env.DPRINT_VERSION }}",
           config-path: dprint.json,
           cache: false,
         }
@@ -64,7 +64,7 @@ jobs:
       - name: Check formatting
         id: dprint
         uses: ./
-        with: { repository: dprint/dprint, dprint-version: "${{ env.DPRINT_VERSION }}", cache: false }
+        with: { repository: dprint/dprint, kprint-version: "${{ env.DPRINT_VERSION }}", cache: false }
 
       - name: Verify installation outputs
         env: { OUTPUTS: "${{ toJSON(steps.dprint.outputs) }}" }
@@ -84,7 +84,7 @@ jobs:
         uses: ./
         with:
           repository: dprint/dprint
-          dprint-version: ${{ env.DPRINT_VERSION }}
+          kprint-version: ${{ env.DPRINT_VERSION }}
           config-path: dprint.json
           args: --excludes poorly-formatted.json
           cache: false
@@ -97,13 +97,13 @@ jobs:
       - *download-action
       - env: { BAD_JSON: '{"a": 1, "b": 2}' }
         run: '[IO.File]::WriteAllText((Join-Path $PWD "poorly-formatted.json"), $env:BAD_JSON)'
-      - id: dprint
+      - id: kprint
         uses: ./
-        with: { repository: kjanat/dprint, install-only: true, cache: false }
-      - name: Use installed dprint
+        with: { install-only: true, cache: false }
+      - name: Use installed Kprint
         env:
           BAD_JSON: '{"a": 1, "b": 2}'
-          OUTPUTS: "${{ toJSON(steps.dprint.outputs) }}"
+          OUTPUTS: "${{ toJSON(steps.kprint.outputs) }}"
         run: |
           $outputs = $env:OUTPUTS | ConvertFrom-Json
           $path = Join-Path $PWD "poorly-formatted.json"
@@ -111,13 +111,11 @@ jobs:
           if ($outputs.'cache-hit'        -ne "false")         { throw "Unexpected binary cache hit" }
           if ($outputs.'plugin-cache-hit' -ne "false")         { throw "Unexpected plugin cache hit" }
           if ($outputs.'plugin-cache-key' -ne "")              { throw "Unexpected plugin cache key" }
-          if (-not (Test-Path -LiteralPath $outputs.location)) { throw "Missing dprint binary" }
-          $installedVersion = ((dprint --version) -split '\s+')[-1]
-          if ($outputs.version -ne $installedVersion)          { throw "Wrong latest dprint version" }
+          if (-not (Test-Path -LiteralPath $outputs.location)) { throw "Missing Kprint binary" }
           $kprintVersion = ((kprint --version) -split '\s+')[-1]
           if ($outputs.version -ne $kprintVersion)             { throw "Wrong latest kprint version" }
-          dprint fmt poorly-formatted.json
-          dprint check poorly-formatted.json
+          kprint fmt poorly-formatted.json
+          kprint check poorly-formatted.json
 
   cache-prime:
     needs: quality
@@ -138,7 +136,7 @@ jobs:
         uses: ./
         with:
           repository: dprint/dprint
-          dprint-version: "${{ env.DPRINT_VERSION }}"
+          kprint-version: "${{ env.DPRINT_VERSION }}"
           config-path: "${{ env.CACHE_TEST_CONFIG }}"
           cache-binary: true
       - name: Verify cache miss and formatting failure
@@ -166,7 +164,7 @@ jobs:
         uses: ./
         with:
           repository: dprint/dprint
-          dprint-version: "${{ env.DPRINT_VERSION }}"
+          kprint-version: "${{ env.DPRINT_VERSION }}"
           config-path: "${{ env.CACHE_TEST_CONFIG }}"
           cache-binary: true
       - name: Verify exact cache hits

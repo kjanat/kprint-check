@@ -31,7 +31,7 @@ type Annotate = (message: string, properties: CheckAnnotation & { title: string 
 
 const CHECK_MAX_BUFFER = 64 * 1024 * 1024;
 const ANNOTATION_MESSAGE = "File is not formatted. Run dprint fmt to fix.";
-const ANNOTATION_TITLE = "dprint check";
+const ANNOTATION_TITLE = "Kprint Check";
 const formattingFailures = new WeakSet<object>();
 
 /** Probe the installed binary; fork/backported features cannot be inferred from a version tag. */

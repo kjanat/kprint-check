@@ -5,6 +5,7 @@ export const ACTION_INPUT = {
 	cacheBinary: "cache-binary",
 	configPath: "config-path",
 	dprintVersion: "dprint-version",
+	kprintVersion: "kprint-version",
 	installOnly: "install-only",
 	repository: "repository",
 	review: "review",

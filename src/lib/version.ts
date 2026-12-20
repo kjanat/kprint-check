@@ -64,12 +64,16 @@ export const resolveRelease = async (
 	const response = await http.getJson<unknown>(endpoint, githubApiHeaders(token));
 	if (response.statusCode === 404) {
 		throw new Error(
-			requested === undefined ? "The latest dprint release was not found" : `dprint release ${requested} was not found`,
+			requested === undefined
+				? `No latest release found in ${repository.name}`
+				: `Release ${requested} was not found in ${repository.name}`,
 		);
 	}
 	if (response.statusCode !== 200 || !isRelease(response.result)) {
 		throw new Error(
-			`Failed to resolve dprint release ${requested ?? DPRINT.latestVersion} (HTTP ${response.statusCode})`,
+			`Failed to resolve release ${
+				requested ?? DPRINT.latestVersion
+			} in ${repository.name} (HTTP ${response.statusCode})`,
 		);
 	}
 	return response.result;

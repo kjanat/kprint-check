@@ -95,7 +95,7 @@ describe("verifyReleaseAsset", () => {
 
 		await assert.rejects(
 			resolveReleaseAssetChecksum("0.13.1", asset, [asset], download),
-			error => error instanceof Error && error.message.includes("dprint 0.13.1 cannot be securely installed"),
+			error => error instanceof Error && error.message.includes("Release 0.13.1 cannot be securely installed"),
 		);
 		assert.strictEqual(download.mock.callCount(), 0);
 	});

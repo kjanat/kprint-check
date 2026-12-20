@@ -51,7 +51,7 @@ Create the protected environment with GitHub CLI. The authenticated user becomes
 the required reviewer and may approve their own dispatch:
 
 ```sh
-release_repo=dprint/check
+release_repo=kjanat/kprint-check
 gh repo set-default "${release_repo}"
 release_reviewer_id="$(gh api user --jq .id)"
 

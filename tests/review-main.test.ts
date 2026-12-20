@@ -54,7 +54,12 @@ test("main gates review flags by binary capabilities and preserves formatting st
 	const installMock = {
 		cache: false,
 		exports: {
-			installDprint: async () => ({ version: "test", location: "/tools/dprint", platformKey: "test", cacheHit: false }),
+			installFormatter: async () => ({
+				version: "test",
+				location: "/tools/dprint",
+				platformKey: "test",
+				cacheHit: false,
+			}),
 		},
 	};
 	t.mock.module("#lib/install", installMock);

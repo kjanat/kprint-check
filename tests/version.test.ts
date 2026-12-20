@@ -44,7 +44,7 @@ describe("resolveRelease", () => {
 			getJson: async () => ({ statusCode: 404, result: null }),
 		};
 		await assert.rejects(resolveRelease("99.0.0", "", http), {
-			message: "dprint release 99.0.0 was not found",
+			message: "Release 99.0.0 was not found in kjanat/kprint",
 		});
 	});
 
@@ -73,7 +73,7 @@ describe("resolveRelease", () => {
 			getJson: async <T>() => ({ statusCode: 200, result: { tag_name: TEST_DPRINT_VERSION, assets: [{}] } as T }),
 		};
 		await assert.rejects(resolveRelease(DPRINT.latestVersion, "", http), {
-			message: "Failed to resolve dprint release latest (HTTP 200)",
+			message: "Failed to resolve release latest in kjanat/kprint (HTTP 200)",
 		});
 	});
 

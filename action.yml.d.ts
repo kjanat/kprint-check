@@ -10,12 +10,13 @@ type JavaScriptActionOutput = Readonly<{
 }>;
 
 declare const action: Readonly<{
-	name: "dprint-check-action";
-	description: "Install dprint with caching, then check source formatting";
+	name: "Kprint Check";
+	description: "Install Kprint with caching, then check source formatting";
 	author: "kjanat";
 	inputs: Readonly<{
 		repository: ActionInput<"kjanat/kprint">;
-		"dprint-version": ActionInput<"latest">;
+		"kprint-version": ActionInput<"">;
+		"dprint-version": ActionInput<"">;
 		token: ActionInput<"${{ github.token }}">;
 		cache: ActionInput<"true">;
 		"cache-binary": ActionInput<"false">;

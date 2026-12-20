@@ -1,20 +1,20 @@
-# dprint check action
+# Kprint Check
 
-This action installs dprint, caches the plugin store, then runs `dprint check`. Binary caching is optional.
-Formatting failures are emitted as GitHub file annotations while retaining dprint's diff in the job log.
+This action installs Kprint, caches its plugins, then runs `kprint check`. Binary caching is optional.
+Formatting failures are emitted as GitHub file annotations while retaining the formatter's diff in the job log.
 Set `annotations` to `false` to retain only the job-log output.
 
 ## Usage
 
 1. Checkout your repo.
-2. Run the `kjanat/dprint-check` action.
+2. Run the `kjanat/kprint-check` action.
 
 ```yml
 jobs:
   style:
     runs-on: ubuntu-latest
     permissions: { contents: read }
-    steps: [uses: actions/checkout@v7, uses: kjanat/dprint-check@v3]
+    steps: [uses: actions/checkout@v7, uses: kjanat/kprint-check@v3]
 ```
 
 The plugin cache is enabled by default. Its key includes the release repository, dprint version, runner target (including Linux libc), and the
@@ -27,29 +27,29 @@ binary-cache reads and writes independently of plugin caching.
 To disable only plugin caching:
 
 ```yml
-- uses: kjanat/dprint-check@v3
+- uses: kjanat/kprint-check@v3
   with: { cache: false }
 ```
 
 To cache the binary while disabling plugin caching:
 
 ```yml
-- uses: kjanat/dprint-check@v3
+- uses: kjanat/kprint-check@v3
   with: { cache: false, cache-binary: true }
 ```
 
 GitHub Enterprise Server does not provide the cache service this action uses.
-On GHES the action installs dprint without caching.
+On GHES the action installs the formatter without caching.
 
 ### Install only
 
-Set `install-only` to `true` to install dprint and populate its caches without checking formatting. The installed binary is
+Set `install-only` to `true` to install Kprint and populate its caches without checking formatting. The installed binary is
 added to `PATH` for later steps.
 
 ```yml
-- uses: kjanat/dprint-check@v3
+- uses: kjanat/kprint-check@v3
   with: { install-only: true }
-- run: dprint fmt
+- run: kprint fmt
 ```
 
 File annotations are only emitted for the check the action runs itself; a `dprint check` in a later step prints its
@@ -68,7 +68,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: { ref: "${{ github.event.pull_request.head.sha }}" }
-      - uses: kjanat/dprint-check@v3
+      - uses: kjanat/kprint-check@v3
         with: { review: true }
 ```
 
@@ -96,21 +96,21 @@ posted for clean checks, non-PR events, or `install-only: true`.
 Releases come from `kjanat/kprint` by default. To install upstream dprint:
 
 ```yml
-- uses: kjanat/dprint-check@v3
+- uses: kjanat/kprint-check@v3
   with: { repository: dprint/dprint }
 ```
 
 `repository` accepts a GitHub `owner/repo`. Binary and plugin caches, tool-cache entries, and installation paths are
-scoped to that repository. It must publish compatible dprint ZIP assets and SHA-256 digests or `SHASUMS256.txt`.
-`dprint-version` accepts an exact release tag, including fork and prerelease tags, without rewriting it. `latest`
-selects the repository's latest stable release.
+scoped to that repository. The legacy name `kjanat/dprint` resolves to `kjanat/kprint`. The repository must publish compatible formatter ZIP assets and SHA-256 digests or `SHASUMS256.txt`.
+`kprint-version` accepts an exact release tag, including fork and prerelease tags, without rewriting it. `latest`
+selects the repository's latest stable release. `dprint-version` is a deprecated alias; if both inputs are set, `kprint-version` wins.
 
-By default, the action discovers the latest dprint release and selects the published ZIP matching the runner. To use a
+By default, the action discovers the latest Kprint release and selects the published ZIP matching the runner. To use a
 specific release:
 
 ```yml
-- uses: kjanat/dprint-check@v3
-  with: { dprint-version: 0.58.0-kjanat }
+- uses: kjanat/kprint-check@v3
+  with: { kprint-version: 0.58.0-kjanat }
 ```
 
 Downloads are verified with the asset's SHA-256 digest. For older releases without asset digests, the action discovers
@@ -128,7 +128,7 @@ release repository.
 URL:
 
 ```yml
-- uses: kjanat/dprint-check@v3
+- uses: kjanat/kprint-check@v3
   with: { config-path: https://raw.githubusercontent.com/example/configs/HEAD/dprint.json }
 ```
 
@@ -136,7 +136,7 @@ To check multiple explicit configurations, separate paths, globs, or URLs with l
 resolved configuration is checked separately:
 
 ```yml
-- uses: kjanat/dprint-check@v3
+- uses: kjanat/kprint-check@v3
   with:
     config-path: |
       https://raw.githubusercontent.com/example1/configs/HEAD/dprint.json
@@ -158,7 +158,7 @@ E.g. to only check changed files:
 - name: Get changed files
   id: changed-files
   uses: tj-actions/changed-files@v45
-- uses: kjanat/dprint-check@v3
+- uses: kjanat/kprint-check@v3
   with: { args: "--allow-no-files ${{ steps.changed-files.outputs.all_changed_files }}" }
 ```
 
@@ -166,7 +166,7 @@ E.g. to only check changed files:
 
 | Input            | Default         | Description                                           |
 | ---------------- | --------------- | ----------------------------------------------------- |
-| `dprint-version` | latest          | dprint release to install                             |
+| `kprint-version` | latest          | Formatter release tag to install                      |
 | `repository`     | `kjanat/kprint` | GitHub repository containing dprint releases          |
 | `token`          | `github.token`  | Used for release metadata and optional PR reviews     |
 | `cache`          | `true`          | Cache the plugin store (`DPRINT_CACHE_DIR`)           |
@@ -212,7 +212,7 @@ or to do the following before checking out the repo:
     git config --global core.eol lf
 
 # or use our re-useable action to do this for you:
-- uses: kjanat/dprint-check/actions/git-lf@v3
+- uses: kjanat/kprint-check/actions/git-lf@v3
 
 - uses: actions/checkout@v7
 ```

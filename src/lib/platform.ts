@@ -70,8 +70,8 @@ export const selectReleaseAsset = (assets: readonly ReleaseAsset[], target: Runt
 
 	const published = assets.filter(candidate => candidate.name.endsWith(".zip")).map(candidate => candidate.name).sort();
 	throw new Error(
-		`No dprint release asset matches ${target.os}-${target.cpu}. Tried: ${
-			candidates.join(", ") || "none"
-		}. Published ZIPs: ${published.join(", ") || "none"}`,
+		`No release ZIP matches ${target.os}-${target.cpu}. Tried: ${candidates.join(", ") || "none"}. Published ZIPs: ${
+			published.join(", ") || "none"
+		}`,
 	);
 };

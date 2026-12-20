@@ -19,7 +19,7 @@ import { resolveRelease, specifiedVersion } from "#lib/version";
 
 const installDir = (): string => env[ENVIRONMENT.dprintInstallDirectory] ?? join(homedir(), `.${DPRINT.name}`);
 
-export const installDprint = async (
+export const installFormatter = async (
 	versionInput: string,
 	cacheEnabled: boolean,
 	token: string,
@@ -36,7 +36,7 @@ export const installDprint = async (
 		release = await resolveRelease(DPRINT.latestVersion, token, undefined, repository);
 		version = release.tag_name;
 	}
-	info(`Resolved dprint version: ${version}`);
+	info(`Resolved ${repository.name} release: ${version}`);
 	const target = await resolveRuntimePlatform();
 	debug(
 		`Runtime platform: os=${target.os}; cpu=${target.cpu}; libc=${
@@ -49,10 +49,10 @@ export const installDprint = async (
 
 	if (cacheEnabled) {
 		const cachedDir = findTool(`${DPRINT.name}-${repository.cacheKey}`, tagKey, target.cacheKey);
-		debug(`Tool-cache lookup for dprint ${version} (${target.cacheKey}): ${cachedDir || "miss"}`);
+		debug(`Tool-cache lookup for ${repository.name} ${version} (${target.cacheKey}): ${cachedDir || "miss"}`);
 		const cachedBinary = cachedDir === "" ? undefined : findBinary(cachedDir, extension);
 		if (cachedBinary !== undefined) {
-			info(`Cache hit: dprint ${version} from tool-cache`);
+			info(`Cache hit: ${repository.name} ${version} from tool-cache`);
 			return await finalize(cachedBinary, true, target.cacheKey);
 		}
 	}
@@ -64,18 +64,18 @@ export const installDprint = async (
 	debug(`Binary install directory: ${binDir}`);
 	debug(`Binary cache key: ${binaryKey}; Actions cache enabled: ${useActionsCache}`);
 
-	if (cacheEnabled && !useActionsCache) info("GitHub Actions cache is unavailable; downloading dprint directly");
+	if (cacheEnabled && !useActionsCache) info("GitHub Actions cache is unavailable; downloading the formatter directly");
 	if (useActionsCache) {
 		try {
 			const hitKey = await restoreCache([binDir], binaryKey);
 			const restoredBinary = hitKey === undefined ? undefined : findBinary(binDir, extension);
 			debug(`Binary cache restore result: ${hitKey ?? "miss"}; binary: ${restoredBinary ?? "none"}`);
 			if (restoredBinary !== undefined) {
-				info(`Cache hit: dprint ${version} from actions/cache`);
+				info(`Cache hit: ${repository.name} ${version} from actions/cache`);
 				return await finalize(restoredBinary, true, target.cacheKey);
 			}
 		} catch (error) {
-			warning(`Failed to restore dprint binary cache: ${describeError(error)}`);
+			warning(`Failed to restore formatter binary cache: ${describeError(error)}`);
 		}
 	}
 
@@ -85,11 +85,11 @@ export const installDprint = async (
 	try {
 		asset = selectReleaseAsset(release.assets, target);
 	} catch (error) {
-		throw new Error(`dprint ${version} cannot be installed on ${target.cacheKey}: ${describeError(error)}`);
+		throw new Error(`${repository.name} ${version} cannot be installed on ${target.cacheKey}: ${describeError(error)}`);
 	}
 	info(`Selected release asset: ${asset.name}`);
 	const expectedChecksum = await resolveReleaseAssetChecksum(version, asset, release.assets);
-	info(`Downloading dprint ${version}`);
+	info(`Downloading ${asset.name} from ${repository.name} ${version}`);
 	const zipPath = await downloadTool(asset.browser_download_url);
 	await verifyReleaseAsset(zipPath, asset, expectedChecksum);
 	info(`Verified SHA-256 checksum for ${asset.name}`);
@@ -111,7 +111,7 @@ export const installDprint = async (
 	if (dprintPath !== binaryPath) await cp(extractedBinary, dprintPath);
 	if (cacheEnabled) {
 		await cacheToolDirectory(binDir, `${DPRINT.name}-${repository.cacheKey}`, tagKey, target.cacheKey);
-		debug(`Stored dprint ${version} in tool-cache for ${target.cacheKey}`);
+		debug(`Stored ${repository.name} ${version} in tool-cache for ${target.cacheKey}`);
 	}
 
 	if (useActionsCache) {
@@ -138,6 +138,6 @@ const finalize = async (
 	setOutput(ACTION_OUTPUT.version, version);
 	setOutput(ACTION_OUTPUT.location, binaryPath);
 	setOutput(ACTION_OUTPUT.cacheHit, cacheHit);
-	info(`dprint ${version} ready at ${binaryPath}`);
+	info(`${basename(binaryPath)} ${version} ready at ${binaryPath}`);
 	return { version, location: binaryPath, cacheHit, platformKey };
 };

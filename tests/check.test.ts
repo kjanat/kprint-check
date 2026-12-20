@@ -254,18 +254,18 @@ test("annotates captured formatting failures from stdout and preserves both outp
 		endLine: 6,
 		file: "markdown.md",
 		line: 3,
-		title: "dprint check",
+		title: "Kprint Check",
 	}]);
 	assert.deepStrictEqual(annotate.mock.calls[1]?.arguments, ["File is not formatted. Run dprint fmt to fix.", {
 		file: "powershell.ps1",
 		line: 1,
-		title: "dprint check",
+		title: "Kprint Check",
 	}]);
 	assert.deepStrictEqual(annotate.mock.calls[2]?.arguments, ["File is not formatted. Run dprint fmt to fix.", {
 		endLine: 3,
 		file: "typescript.ts",
 		line: 1,
-		title: "dprint check",
+		title: "Kprint Check",
 	}]);
 	assert.strictEqual(isFormattingFailure(failure), true);
 	assert.strictEqual(stdout.mock.callCount(), 1);
@@ -353,7 +353,7 @@ test("JSON check output still emits file and range annotations", async t => {
 		file: "src/example.ts",
 		line: 7,
 		endLine: 7,
-		title: "dprint check",
+		title: "Kprint Check",
 	});
 });
 

@@ -5,12 +5,12 @@ import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
 import { parse } from "yaml";
 
-import { ACTION_INPUT, ACTION_OUTPUT, ACTION_VALUE, DPRINT } from "#lib/contracts";
+import { ACTION_INPUT, ACTION_OUTPUT, ACTION_VALUE } from "#lib/contracts";
 import type declaredAction from "../action.yml.d.ts";
 
 type DeclaredManifest = typeof declaredAction;
 
-type ManifestInput = Readonly<{ description: string; required: boolean; default: string }>;
+type ManifestInput = Readonly<{ description: string; required: boolean; default: string; deprecationMessage?: string }>;
 
 type ManifestOutput = Readonly<{ description: string }>;
 
@@ -45,6 +45,13 @@ const manifest: unknown = parse(await readFile(join(root, "action.yml"), "utf8")
 if (!isActionManifest(manifest)) throw new Error("action.yml does not declare inputs, outputs, and runs");
 const action = manifest;
 
+test("marks dprint-version as deprecated", () => {
+	assert.equal(
+		action.inputs[ACTION_INPUT.dprintVersion]?.deprecationMessage,
+		"Use kprint-version instead of dprint-version.",
+	);
+});
+
 expectTypeOf<DeclaredManifest>().not.toBeAny();
 expectTypeOf<DeclaredManifest["runs"]["using"]>().toEqualTypeOf<"node24">();
 expectTypeOf<DeclaredManifest["inputs"]["repository"]["default"]>().toEqualTypeOf<"kjanat/kprint">();
@@ -70,7 +77,8 @@ describe("action metadata", () => {
 	});
 
 	const defaults = [
-		[ACTION_INPUT.dprintVersion, DPRINT.latestVersion],
+		[ACTION_INPUT.kprintVersion, ""],
+		[ACTION_INPUT.dprintVersion, ""],
 		[ACTION_INPUT.repository, "kjanat/kprint"],
 		[ACTION_INPUT.token, "${{ github.token }}"],
 		[ACTION_INPUT.cache, ACTION_VALUE.true],

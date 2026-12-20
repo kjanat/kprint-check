@@ -35,14 +35,14 @@ export const resolveReleaseAssetChecksum = async (
 	const manifestAsset = assets.find(candidate => candidate.name === DPRINT.checksumAsset);
 	if (manifestAsset === undefined) {
 		throw new Error(
-			`dprint ${releaseTag} cannot be securely installed: the release provides neither a SHA-256 digest for ${asset.name} nor ${DPRINT.checksumAsset}`,
+			`Release ${releaseTag} cannot be securely installed: the release provides neither a SHA-256 digest for ${asset.name} nor ${DPRINT.checksumAsset}`,
 		);
 	}
 	const manifestPath = await download(manifestAsset.browser_download_url);
 	const checksum = checksumFromManifest(await readFile(manifestPath, "utf8"), asset.name);
 	if (checksum === undefined) {
 		throw new Error(
-			`dprint ${releaseTag} cannot be securely installed: ${DPRINT.checksumAsset} has no checksum for ${asset.name}`,
+			`Release ${releaseTag} cannot be securely installed: ${DPRINT.checksumAsset} has no checksum for ${asset.name}`,
 		);
 	}
 	return checksum;

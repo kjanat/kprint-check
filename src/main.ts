@@ -27,7 +27,7 @@ import {
 } from "#lib/config";
 import { ACTION_INPUT, ACTION_OUTPUT, ACTION_STATE, ACTION_VALUE, DPRINT, ENVIRONMENT } from "#lib/contracts";
 import { describeError } from "#lib/error";
-import { installDprint } from "#lib/install";
+import { installFormatter } from "#lib/install";
 import {
 	parseRepository,
 	PLUGIN_CACHE_ENVIRONMENT,
@@ -92,7 +92,8 @@ const restorePluginCache = async (
 export const run = async (): Promise<void> => {
 	let preparedConfig: PreparedConfigRoots | undefined;
 	try {
-		const versionInput = getInput(ACTION_INPUT.dprintVersion) || DPRINT.latestVersion;
+		const versionInput = getInput(ACTION_INPUT.kprintVersion) || getInput(ACTION_INPUT.dprintVersion)
+			|| DPRINT.latestVersion;
 		const repository = parseRepository(getInput(ACTION_INPUT.repository));
 		const token = getInput(ACTION_INPUT.token);
 		if (token !== "") setSecret(token);
@@ -108,7 +109,7 @@ export const run = async (): Promise<void> => {
 		exportVariable(PLUGIN_CACHE_ENVIRONMENT.root, cacheRoot);
 		exportVariable(PLUGIN_CACHE_ENVIRONMENT.path, cacheDir);
 		debug(
-			`Inputs: ${ACTION_INPUT.repository}=${repository.name}; ${ACTION_INPUT.dprintVersion}=${versionInput}; ${ACTION_INPUT.token}=${
+			`Inputs: ${ACTION_INPUT.repository}=${repository.name}; ${ACTION_INPUT.kprintVersion}=${versionInput}; ${ACTION_INPUT.token}=${
 				token === "" ? "not provided" : "provided"
 			}; ${ACTION_INPUT.cache}=${cacheEnabled}; ${ACTION_INPUT.cacheBinary}=${binaryCacheEnabled}; ${ACTION_INPUT.installOnly}=${installOnly}; ${ACTION_INPUT.configPath}=${
 				configPathInput || "auto"
@@ -121,7 +122,12 @@ export const run = async (): Promise<void> => {
 		setOutput(ACTION_OUTPUT.pluginCacheHit, false);
 		setOutput(ACTION_OUTPUT.pluginCacheKey, "");
 
-		const { version, location, platformKey } = await installDprint(versionInput, binaryCacheEnabled, token, repository);
+		const { version, location, platformKey } = await installFormatter(
+			versionInput,
+			binaryCacheEnabled,
+			token,
+			repository,
+		);
 		const cacheAvailable = cacheEnabled && isCacheAvailable();
 		let config: ConfigGraph | undefined;
 		if (!installOnly || cacheAvailable) {
@@ -152,11 +158,11 @@ export const run = async (): Promise<void> => {
 		} else if (cacheEnabled) info("GitHub Actions cache is unavailable; skipping plugin cache");
 
 		if (!installOnly) {
-			debug("Running dprint check");
+			debug("Running formatter check");
 			const reviewSupported = reviewEnabled && await supportsReviewDiffs(location);
 			if (reviewEnabled && !reviewSupported) {
 				warning(
-					"Formatting review skipped: installed dprint does not advertise JSON unified diffs; using regular check annotations",
+					"Formatting review skipped: the installed formatter does not advertise JSON unified diffs; using regular check annotations",
 				);
 			}
 			const checkRoots = configPathInput === "" && preparedConfig?.materialized !== true
@@ -199,7 +205,7 @@ export const run = async (): Promise<void> => {
 					}
 				}
 			}
-		} else info("dprint installed; check skipped because install-only is true");
+		} else info("Formatter installed; check skipped because install-only is true");
 	} catch (error) {
 		if (isFormattingFailure(error)) process.exitCode = 1;
 		else setFailed(describeError(error));

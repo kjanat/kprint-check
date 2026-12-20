@@ -25,6 +25,7 @@ test("main controls plugin and binary cache operations independently", async t =
 		[ACTION_INPUT.configPath]: configPath,
 	};
 	const installations: boolean[] = [];
+	const versions: string[] = [];
 	const restores: string[] = [];
 	const warmups: string[] = [];
 	const actionsMock = {
@@ -60,7 +61,8 @@ test("main controls plugin and binary cache operations independently", async t =
 	const installMock = {
 		cache: false,
 		exports: {
-			installDprint: async (_version: string, binaryCache: boolean) => {
+			installFormatter: async (version: string, binaryCache: boolean) => {
+				versions.push(version);
 				installations.push(binaryCache);
 				return { version: "0.56.1", location: join(root, "dprint"), platformKey: "test-platform", cacheHit: false };
 			},
@@ -79,6 +81,20 @@ test("main controls plugin and binary cache operations independently", async t =
 	t.mock.module("#lib/warmup", warmupMock);
 	const { run } = await import("#main");
 	await run(); // Drain the entrypoint's automatic invocation before checking each case.
+	for (
+		const [current, legacy, expected] of [["", "", "latest"], ["", "0.62.0", "0.62.0"], ["0.70.0", "", "0.70.0"], [
+			"latest",
+			"0.62.0",
+			"latest",
+		]] as const
+	) {
+		inputs[ACTION_INPUT.kprintVersion] = current;
+		inputs[ACTION_INPUT.dprintVersion] = legacy;
+		await run();
+		assert.equal(versions.at(-1), expected);
+	}
+	delete inputs[ACTION_INPUT.kprintVersion];
+	delete inputs[ACTION_INPUT.dprintVersion];
 	for (
 		const { plugin, binary, expectedPlugin, expectedBinary } of [
 			{ plugin: "", binary: "", expectedPlugin: true, expectedBinary: false },
