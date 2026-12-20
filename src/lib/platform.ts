@@ -1,6 +1,7 @@
 import { family, GLIBC, MUSL } from "detect-libc";
 import { arch, endianness, platform } from "node:os";
 
+import { info } from "#lib/actions";
 import { KPRINT, RUNTIME_OS } from "#lib/contracts";
 import type { ReleaseAsset } from "#lib/version";
 
@@ -65,13 +66,10 @@ export const selectReleaseAsset = (assets: readonly ReleaseAsset[], target: Runt
 			platforms.map(targetPlatform => `${binary}-${architecture}-${targetPlatform}.zip`)
 		)
 	);
-	const asset = candidates.map(name => assets.find(candidate => candidate.name === name)).find(Boolean);
-	if (asset !== undefined) return asset;
-
-	const published = assets.filter(candidate => candidate.name.endsWith(".zip")).map(candidate => candidate.name).sort();
-	const tried = candidates.join(", ") || "none";
-	const available = published.join(", ") || "none";
-	throw new Error(
-		`No kprint release asset matches ${target.os}-${target.cpu}. Tried: ${tried}. Published ZIPs: ${available}`,
-	);
+	for (const name of candidates) {
+		info(`Looking for release asset: ${name}`);
+		const asset = assets.find(candidate => candidate.name === name);
+		if (asset !== undefined) return asset;
+	}
+	throw new Error(`No kprint release asset matches ${target.os}-${target.cpu}`);
 };
