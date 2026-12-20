@@ -30,7 +30,7 @@ type Execute = (commandLine: string, args: string[], options: { maxBuffer: numbe
 type Annotate = (message: string, properties: CheckAnnotation & { title: string }) => void;
 
 const CHECK_MAX_BUFFER = 64 * 1024 * 1024;
-const ANNOTATION_MESSAGE = "File is not formatted. Run dprint fmt to fix.";
+const ANNOTATION_MESSAGE = "File is not formatted.";
 const ANNOTATION_TITLE = "kprint check";
 const formattingFailures = new WeakSet<object>();
 

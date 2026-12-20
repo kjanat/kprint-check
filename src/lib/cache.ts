@@ -131,7 +131,7 @@ const relativePaths = (paths: readonly string[], environment: Environment): stri
 };
 
 const tempDirectory = (environment: Environment): Promise<string> =>
-	createTemporaryDirectory(environment[ENVIRONMENT.runnerTemporaryDirectory] ?? tmpdir(), "dprint-cache-");
+	createTemporaryDirectory(environment[ENVIRONMENT.runnerTemporaryDirectory] ?? tmpdir(), "kprint-cache-");
 
 const archiveName = (method: Compression): string => method === CACHE_COMPRESSION.gzip ? "cache.tgz" : "cache.tzst";
 

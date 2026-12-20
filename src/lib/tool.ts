@@ -54,7 +54,7 @@ export const cacheToolDirectory = async (
 };
 
 export const downloadTool = async (url: string, options: DownloadOptions = {}): Promise<string> => {
-	const directory = await temporaryDirectory("dprint-download-");
+	const directory = await temporaryDirectory("kprint-download-");
 	const destination = join(directory, "download");
 	try {
 		const response = await requestWithRetry(url, undefined, options);
@@ -73,7 +73,7 @@ export const downloadTool = async (url: string, options: DownloadOptions = {}): 
 const powershellLiteral = (value: string): string => `'${value.replaceAll("'", "''").replace(/["\r\n]/gu, "")}'`;
 
 export const extractZip = async (archive: string): Promise<string> => {
-	const destination = await temporaryDirectory("dprint-extract-");
+	const destination = await temporaryDirectory("kprint-extract-");
 	if (process.platform === RUNTIME_OS.windows) {
 		const a = powershellLiteral(archive);
 		const d = powershellLiteral(destination);

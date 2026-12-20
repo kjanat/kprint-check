@@ -49,9 +49,9 @@ const restorePluginCache = async (
 	debugEnabled: boolean,
 	repository: ReleaseRepository,
 ): Promise<void> => {
-	debug(`Discovered ${configRoots.length} dprint config root(s)`);
+	debug(`Discovered ${configRoots.length} kprint config root(s)`);
 	if (config === undefined) {
-		info("No dprint config found; skipping plugin cache");
+		info("No kprint config found; skipping plugin cache");
 		return;
 	}
 
@@ -67,7 +67,7 @@ const restorePluginCache = async (
 	try {
 		hitKey = await restoreCache([cacheDir], primaryKey, restoreKeys);
 	} catch (error) {
-		warning(`Failed to restore dprint plugin cache: ${describeError(error)}`);
+		warning(`Failed to restore kprint plugin cache: ${describeError(error)}`);
 	}
 
 	const exactHit = hitKey === primaryKey;
@@ -133,13 +133,13 @@ export const run = async (): Promise<void> => {
 		if (!installOnly || cacheAvailable) {
 			const configRoots = await findConfigFiles(configPathInput || undefined);
 			if (configPathInput !== "" && configRoots.length === 0) {
-				throw new Error("config-path did not match any dprint configuration");
+				throw new Error("config-path did not match any kprint configuration");
 			}
 			if (configRoots.length !== 0) {
 				config = await resolveConfigGraph(configRoots);
 				preparedConfig = await prepareConfigRoots(config);
 				if (preparedConfig.materialized) {
-					info("Materialized remote dprint configuration locally for process-plugin compatibility");
+					info("Materialized remote kprint configuration locally for process-plugin compatibility");
 				}
 			}
 		}
@@ -214,7 +214,7 @@ export const run = async (): Promise<void> => {
 			try {
 				await preparedConfig.cleanup();
 			} catch (error) {
-				warning(`Failed cleaning generated dprint configuration: ${describeError(error)}`);
+				warning(`Failed cleaning generated kprint configuration: ${describeError(error)}`);
 			}
 		}
 	}

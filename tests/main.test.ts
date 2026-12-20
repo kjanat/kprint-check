@@ -12,7 +12,7 @@ import { useTestContext } from "#test/helpers";
 const context = useTestContext();
 
 test("main controls plugin and binary cache operations independently", async t => {
-	const root = await context.temporaryDirectory("dprint-check-main-");
+	const root = await context.temporaryDirectory("kprint-check-main-");
 	for (const name of [ENVIRONMENT.dprintCacheDirectory, PLUGIN_CACHE_ENVIRONMENT.root, PLUGIN_CACHE_ENVIRONMENT.path]) {
 		context.setEnvironment(name, undefined);
 	}

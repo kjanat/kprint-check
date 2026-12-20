@@ -69,7 +69,7 @@ describe("cache availability", () => {
 });
 
 test("saves and restores an exact directory through the v2 protocol", async t => {
-	const root = await context.temporaryDirectory("dprint-cache-test-");
+	const root = await context.temporaryDirectory("kprint-cache-test-");
 	const workspace = join(root, "workspace");
 	const cachePath = join(root, "cache");
 	await mkdir(workspace);

@@ -17,7 +17,7 @@ const CONFIG_NAMES = [
 	"dprint.toml",
 	".dprint.toml",
 ] as const;
-const GENERATED_CONFIG_PREFIX = ".dprint-check-";
+const GENERATED_CONFIG_PREFIX = ".kprint-check-";
 const GENERATED_CONFIG_EXCLUDE = `**/${GENERATED_CONFIG_PREFIX}*.json`;
 const MAX_REDIRECTS = 10;
 
@@ -84,7 +84,7 @@ const normalizeJsonc = (content: string, source: string): string => {
 			continue;
 		} else if (character === "/" && content[index + 1] === "*") {
 			const end = content.indexOf("*/", index + 2);
-			if (end < 0) throw new Error(`Failed parsing dprint config ${source}: unterminated block comment`);
+			if (end < 0) throw new Error(`Failed parsing kprint config ${source}: unterminated block comment`);
 			result += " ";
 			index = end + 1;
 			continue;
@@ -162,13 +162,13 @@ const configObject = (content: string, source: string): Record<string, unknown> 
 			|| (extension !== ".json" && extension !== ".jsonc" && firstToken !== undefined && firstToken !== "{");
 		config = toml ? parseTomlConfig(text) : JSON.parse(normalizeJsonc(text, source));
 	} catch (error) {
-		if (error instanceof Error && error.message.startsWith("Failed parsing dprint config")) throw error;
+		if (error instanceof Error && error.message.startsWith("Failed parsing kprint config")) throw error;
 		throw new Error(
-			`Failed parsing dprint config ${source}: ${error instanceof Error ? error.message : String(error)}`,
+			`Failed parsing kprint config ${source}: ${error instanceof Error ? error.message : String(error)}`,
 		);
 	}
 	if (!isConfigObject(config)) {
-		throw new Error(`Failed parsing dprint config ${source}: expected an object`);
+		throw new Error(`Failed parsing kprint config ${source}: expected an object`);
 	}
 	return config;
 };
@@ -181,22 +181,22 @@ const configExtends = (content: string, source: string): string[] => {
 	if (value === undefined) return [];
 	if (typeof value === "string") return [value];
 	if (Array.isArray(value) && value.every(item => typeof item === "string")) return value;
-	throw new Error(`Invalid extends in dprint config ${source}: expected a string or an array of strings`);
+	throw new Error(`Invalid extends in kprint config ${source}: expected a string or an array of strings`);
 };
 
 const configDirectory = (source: string, template: string): string => {
-	if (isRemoteConfig(source)) throw new Error(`Cannot use \${${template}} in remote dprint config ${source}`);
+	if (isRemoteConfig(source)) throw new Error(`Cannot use \${${template}} in remote kprint config ${source}`);
 	return dirname(source);
 };
 
 const expandConfigReference = (value: string, current: string, origin: string): string => {
-	const escapedOpen = "\0dprint-escaped-template\0";
+	const escapedOpen = "\0kprint-escaped-template\0";
 	let expanded = value.replaceAll("\\${", escapedOpen);
 	expanded = expanded.replace(/\$\{([^}]*)\}/gu, (_match, template: string) => {
 		if (template === "") return "${}";
 		if (template === "configDir") return configDirectory(current, template);
 		if (template === "originConfigDir") return configDirectory(origin, template);
-		throw new Error(`Unknown template literal \${${template}} in dprint config ${current}`);
+		throw new Error(`Unknown template literal \${${template}} in kprint config ${current}`);
 	});
 	return expanded.replaceAll(escapedOpen, "${");
 };
@@ -229,10 +229,10 @@ const loadRemoteConfig = async (source: string, options: RetryTransportOptions):
 			current = new URL(location, current);
 			continue;
 		}
-		if (!response.ok) throw new Error(`Failed downloading dprint config ${current.href}: HTTP ${response.status}`);
+		if (!response.ok) throw new Error(`Failed downloading kprint config ${current.href}: HTTP ${response.status}`);
 		return { content: await response.text(), remote: true, source: current.href };
 	}
-	throw new Error(`Too many redirects while downloading dprint config ${source}`);
+	throw new Error(`Too many redirects while downloading kprint config ${source}`);
 };
 
 const loadConfig = async (source: string, options: RetryTransportOptions): Promise<ConfigSource> => {
@@ -268,7 +268,7 @@ export const resolveConfigGraph = async (
 	const visit = async (config: ConfigSource, origin: string): Promise<void> => {
 		const stateKey = `${origin}\0${config.source}`;
 		if (resolved.has(stateKey)) return;
-		if (resolving.has(stateKey)) throw new Error(`Circular dprint config extends detected at ${config.source}`);
+		if (resolving.has(stateKey)) throw new Error(`Circular kprint config extends detected at ${config.source}`);
 		resolving.add(stateKey);
 		sources.set(config.source, config);
 		if (!origins.has(config.source)) origins.set(config.source, origin);
@@ -364,7 +364,7 @@ export const prepareConfigRoots = async (config: ConfigGraph): Promise<PreparedC
 				value.excludes = [...(value.excludes ?? []), GENERATED_CONFIG_EXCLUDE];
 			}
 			const path = generated.get(source.source);
-			if (path === undefined) throw new Error(`Missing generated path for dprint config ${source.source}`);
+			if (path === undefined) throw new Error(`Missing generated path for kprint config ${source.source}`);
 			await writeFile(path, `${JSON.stringify(value, undefined, "\t")}\n`, { encoding: "utf8", flag: "wx" });
 		}));
 	} catch (error) {

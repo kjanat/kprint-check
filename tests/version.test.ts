@@ -73,7 +73,7 @@ describe("resolveRelease", () => {
 			getJson: async <T>() => ({ statusCode: 200, result: { tag_name: TEST_DPRINT_VERSION, assets: [{}] } as T }),
 		};
 		await assert.rejects(resolveRelease(DPRINT.latestVersion, "", http), {
-			message: "Failed to resolve release latest in kjanat/kprint (HTTP 200)",
+			message: "Failed to resolve kprint release latest (HTTP 200)",
 		});
 	});
 

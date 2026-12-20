@@ -149,7 +149,7 @@ test("main gates review flags by binary capabilities and preserves formatting st
 		await run();
 		assert.deepEqual(annotations.map(annotation => annotation.line), [1, 4]); // unavailable coverage retains all annotations
 		annotations.length = 0;
-		const directory = await context.temporaryDirectory("dprint-review-config-");
+		const directory = await context.temporaryDirectory("kprint-review-config-");
 		const first = join(directory, "first.json");
 		const second = join(directory, "second.json");
 		await writeFile(first, "{\"plugins\": []}");

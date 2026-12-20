@@ -79,9 +79,7 @@ export const resolveRelease = async (
 	}
 	if (response.statusCode !== 200 || !isRelease(response.result)) {
 		throw new Error(
-			`Failed to resolve release ${
-				requested ?? DPRINT.latestVersion
-			} in ${repository.name} (HTTP ${response.statusCode})`,
+			`Failed to resolve kprint release ${requested ?? DPRINT.latestVersion} (HTTP ${response.statusCode})`,
 		);
 	}
 	return response.result;

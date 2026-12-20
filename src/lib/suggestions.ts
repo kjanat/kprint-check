@@ -36,7 +36,7 @@ export const parseFormattingDiffs = (stdout: string): FormattingDiff[] => {
 		if (line.trim() === "") continue;
 		const value: unknown = JSON.parse(line);
 		if (!isRecord(value) || typeof value.file !== "string" || value.file === "" || typeof value.diff !== "string") {
-			throw new Error("Invalid dprint JSON diff record");
+			throw new Error("Invalid kprint JSON diff record");
 		}
 		records.push({ file: value.file, diff: value.diff });
 	}
@@ -60,7 +60,7 @@ export const repositoryPath = (file: string, workspace: string): string | undefi
 };
 
 const malformed = (): never => {
-	throw new Error("Invalid unified dprint diff");
+	throw new Error("Invalid unified kprint diff");
 };
 
 const parseHunks = (diff: string): Hunk[] => {

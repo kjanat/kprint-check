@@ -15,7 +15,7 @@ const environment = {
 const diff = {
 	file: "README.md",
 	diff:
-		"--- original\n+++ formatted\n@@ -13,8 +13,11 @@\n jobs:\n   style:\n     runs-on: ubuntu-latest\n-    permissions: { \n-    contents: read, checks: write, code-quality: write }\n+    permissions: {\n+      contents: read,\n+      checks: write,\n+      code-quality: write,\n+    }\n     steps: [uses: actions/checkout@v7, uses: kjanat/dprint-check@v3]\n ```\n \n",
+		"--- original\n+++ formatted\n@@ -13,8 +13,11 @@\n jobs:\n   style:\n     runs-on: ubuntu-latest\n-    permissions: { \n-    contents: read, checks: write, code-quality: write }\n+    permissions: {\n+      contents: read,\n+      checks: write,\n+      code-quality: write,\n+    }\n     steps: [uses: actions/checkout@v7, uses: kjanat/kprint-check@v3]\n ```\n \n",
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>

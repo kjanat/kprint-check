@@ -25,7 +25,7 @@ const post = async (): Promise<void> => {
 		const binaryKey = getState(ACTION_STATE.binaryCacheKey);
 		const binaryDir = getState(ACTION_STATE.binaryCacheDirectory);
 		debug(`Post binary cache state: key=${binaryKey || "none"}; directory=${binaryDir || "none"}`);
-		if (binaryKey !== "" && binaryDir !== "") await save([binaryDir], binaryKey, "dprint binary cache");
+		if (binaryKey !== "" && binaryDir !== "") await save([binaryDir], binaryKey, "kprint binary cache");
 
 		const pluginKey = getState(ACTION_STATE.pluginCacheKey);
 		const pluginDir = getState(ACTION_STATE.pluginCacheDirectory);
@@ -42,7 +42,7 @@ const post = async (): Promise<void> => {
 			info("Plugin cache warmup did not complete; skipping cache save");
 			return;
 		}
-		await save([pluginDir], pluginKey, "dprint plugin cache");
+		await save([pluginDir], pluginKey, "kprint plugin cache");
 	} catch (error) {
 		warning(`Cache save failed: ${describeError(error)}`);
 	}

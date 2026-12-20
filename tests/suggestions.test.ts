@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { createSuggestions, parseFormattingDiffs, suggestionBody } from "#lib/suggestions";
 
-const workspace = "C:\\Users\\kjanat\\Projects\\dprint-check";
+const workspace = "C:\\Users\\kjanat\\Projects\\kprint-check";
 const file = `${workspace}\\README.md`;
 const diff = (...lines: string[]): string => ["--- original", "+++ formatted", ...lines, ""].join("\n");
 const suggestions = (...lines: string[]) => createSuggestions([{ file, diff: diff(...lines) }], workspace);
@@ -26,7 +26,7 @@ test("user NDJSON example replaces original lines 16-17 with five formatted line
 			"-    permissions: { ",
 			"-    contents: read, checks: write, code-quality: write }",
 			...replacement.map(line => `+${line}`),
-			"     steps: [uses: actions/checkout@v7, uses: kjanat/dprint-check@v3]",
+			"     steps: [uses: actions/checkout@v7, uses: kjanat/kprint-check@v3]",
 			" ```",
 			" ",
 		),

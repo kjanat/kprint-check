@@ -13,7 +13,7 @@ const execFileAsync = promisify(execFile);
 const context = useTestContext();
 
 test("stores and finds complete tool-cache entries", async () => {
-	const root = await context.temporaryDirectory("dprint-tool-");
+	const root = await context.temporaryDirectory("kprint-tool-");
 	const source = join(root, "source");
 	const toolCache = join(root, "tool-cache");
 	await mkdir(join(source, "nested"), { recursive: true });
@@ -32,7 +32,7 @@ test("stores and finds complete tool-cache entries", async () => {
 
 describe("downloadTool", () => {
 	test("retries transient responses and streams the download", async t => {
-		const root = await context.temporaryDirectory("dprint-tool-");
+		const root = await context.temporaryDirectory("kprint-tool-");
 		context.setEnvironment(ENVIRONMENT.runnerTemporaryDirectory, root);
 		const responses = [new Response("try later", { status: 503 }), new Response("dprint binary")];
 		const fetch = t.mock.fn(async (): Promise<Response> => {
@@ -51,7 +51,7 @@ describe("downloadTool", () => {
 	});
 
 	test("does not retry a permanent response", async t => {
-		const root = await context.temporaryDirectory("dprint-tool-");
+		const root = await context.temporaryDirectory("kprint-tool-");
 		context.setEnvironment(ENVIRONMENT.runnerTemporaryDirectory, root);
 		const fetch = t.mock.fn(async () => new Response("forbidden", { status: 403 }));
 		const sleep = t.mock.fn(async () => {});
@@ -66,7 +66,7 @@ describe("downloadTool", () => {
 
 test("extracts a downloaded ZIP archive", async () => {
 	if (process.platform === "win32") return;
-	const root = await context.temporaryDirectory("dprint-tool-");
+	const root = await context.temporaryDirectory("kprint-tool-");
 	context.setEnvironment(ENVIRONMENT.runnerTemporaryDirectory, root);
 	const contents = join(root, "contents");
 	const archive = join(root, TEST_DPRINT_ASSET);

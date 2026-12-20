@@ -37,7 +37,7 @@ describe("checksumFromManifest", () => {
 
 describe("verifyReleaseAsset", () => {
 	test("uses the digest supplied by GitHub for current release assets", async t => {
-		const directory = await context.temporaryDirectory("dprint-checksum-");
+		const directory = await context.temporaryDirectory("kprint-checksum-");
 		const archive = join(directory, TEST_DPRINT_ASSET);
 		await writeFile(archive, "verified archive");
 		const digest = createHash(DPRINT.sha256Algorithm).update("verified archive").digest("hex");
@@ -52,7 +52,7 @@ describe("verifyReleaseAsset", () => {
 	});
 
 	test("rejects a mismatched GitHub digest", async () => {
-		const directory = await context.temporaryDirectory("dprint-checksum-");
+		const directory = await context.temporaryDirectory("kprint-checksum-");
 		const archive = join(directory, TEST_DPRINT_ASSET);
 		await writeFile(archive, "unverified archive");
 		const expectedChecksum = "0".repeat(64);
@@ -66,7 +66,7 @@ describe("verifyReleaseAsset", () => {
 	});
 
 	test("downloads the checksum manifest for older release assets", async t => {
-		const directory = await context.temporaryDirectory("dprint-checksum-");
+		const directory = await context.temporaryDirectory("kprint-checksum-");
 		const archive = join(directory, TEST_DPRINT_ASSET);
 		const manifest = join(directory, DPRINT.checksumAsset);
 		await writeFile(archive, "older archive");
@@ -101,7 +101,7 @@ describe("verifyReleaseAsset", () => {
 	});
 
 	test("rejects a checksum manifest without the selected asset", async t => {
-		const directory = await context.temporaryDirectory("dprint-checksum-");
+		const directory = await context.temporaryDirectory("kprint-checksum-");
 		const manifest = join(directory, DPRINT.checksumAsset);
 		await writeFile(manifest, `${"a".repeat(64)}  another-asset.zip\n`);
 		const asset = releaseAsset(TEST_DPRINT_ASSET);

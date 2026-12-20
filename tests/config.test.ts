@@ -19,7 +19,7 @@ import { TEST_DPRINT_VERSION, TEST_GNU_PLATFORM, useTestContext } from "#test/he
 const context = useTestContext();
 
 const workspace = async (): Promise<string> => {
-	const path = await context.temporaryDirectory("dprint-check-");
+	const path = await context.temporaryDirectory("kprint-check-");
 	context.setEnvironment(ENVIRONMENT.githubWorkspace, path);
 	return path;
 };
@@ -174,7 +174,7 @@ describe("resolveConfigGraph", () => {
 			await assert.rejects(
 				resolveConfigGraph([path]),
 				includesMessage(
-					content === "plugins = [" ? "Failed parsing dprint config" : "Invalid extends",
+					content === "plugins = [" ? "Failed parsing kprint config" : "Invalid extends",
 				),
 			);
 		});
@@ -284,11 +284,11 @@ describe("resolveConfigGraph", () => {
 		await writeFile(first, `{ "extends": "./second.json" }`);
 		await writeFile(second, `{ "extends": "./first.json" }`);
 
-		await assert.rejects(resolveConfigGraph([first]), includesMessage("Circular dprint config extends detected"));
+		await assert.rejects(resolveConfigGraph([first]), includesMessage("Circular kprint config extends detected"));
 	});
 
 	const rejections = [
-		["malformed JSONC", "{", "Failed parsing dprint config"],
+		["malformed JSONC", "{", "Failed parsing kprint config"],
 		["an unterminated block comment", "{/*", "unterminated block comment"],
 		["a non-object config", "[]", "expected an object"],
 		["a non-string extends entry", `{ "extends": [1] }`, "expected a string or an array of strings"],
@@ -312,7 +312,7 @@ describe("resolveConfigGraph", () => {
 
 		await assert.rejects(
 			resolveConfigGraph([remote], { fetch }),
-			includesMessage("Cannot use ${configDir} in remote dprint config"),
+			includesMessage("Cannot use ${configDir} in remote kprint config"),
 		);
 	});
 
@@ -321,7 +321,7 @@ describe("resolveConfigGraph", () => {
 		const remote = "https://example.com/missing.json";
 
 		await assert.rejects(resolveConfigGraph([remote], { fetch: fetchConfigs(t, {}) }), {
-			message: `Failed downloading dprint config ${remote}: HTTP 404`,
+			message: `Failed downloading kprint config ${remote}: HTTP 404`,
 		});
 	});
 
@@ -435,7 +435,7 @@ test("materializes and cleans a remote process-plugin graph in the workspace", a
 		if (typeof rootExtends !== "string") throw new Error("Missing extends in the prepared config root");
 		generatedPaths.push(rootExtends);
 		assert.strictEqual(dirname(rootExtends), root);
-		assert.deepStrictEqual(rootContents["excludes"], ["**/.dprint-check-*.json"]);
+		assert.deepStrictEqual(rootContents["excludes"], ["**/.kprint-check-*.json"]);
 		const processContents = await readJsonObject(rootExtends);
 		const exec = processContents["exec"];
 		if (!isRecord(exec)) throw new Error("Missing exec in the prepared process config");
@@ -464,7 +464,7 @@ test("appends the generated-config exclude to existing root excludes", async t =
 		const preparedRoot = prepared.roots[0];
 		if (preparedRoot === undefined) throw new Error("Missing prepared config root");
 		const contents = await readJsonObject(preparedRoot);
-		assert.deepStrictEqual(contents["excludes"], ["dist", "**/.dprint-check-*.json"]);
+		assert.deepStrictEqual(contents["excludes"], ["dist", "**/.kprint-check-*.json"]);
 	} finally {
 		await prepared.cleanup();
 	}
@@ -492,7 +492,7 @@ test("materializes and cleans remote TOML process-plugin configurations", async 
 		assert.deepStrictEqual(contents["plugins"], ["https://example.com/exec.json"]);
 		assert.deepStrictEqual(contents["typescript"], { lineWidth: 120 });
 		assert.deepStrictEqual(contents["exec"], { cwd: "${configDir}", commands: [{ command: "test" }] });
-		assert.deepStrictEqual(contents["excludes"], ["dist", "**/.dprint-check-*.json"]);
+		assert.deepStrictEqual(contents["excludes"], ["dist", "**/.kprint-check-*.json"]);
 		const inherited = contents["extends"];
 		assert.ok(typeof inherited === "string");
 		generated.push(inherited);

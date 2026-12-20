@@ -16,7 +16,7 @@ import { useTestContext } from "#test/helpers";
 const context = useTestContext();
 
 test("installs each repository and exact tag independently, then reuses its own tool-cache", async t => {
-	const root = await context.temporaryDirectory("dprint-check-install-");
+	const root = await context.temporaryDirectory("kprint-check-install-");
 	context.setEnvironment(ENVIRONMENT.runnerToolCache, join(root, "tool-cache"));
 	context.setEnvironment(ENVIRONMENT.dprintInstallDirectory, join(root, "install"));
 	context.setEnvironment(ENVIRONMENT.actionsResultsUrl, undefined);

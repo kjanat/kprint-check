@@ -17,9 +17,9 @@ jobs:
     steps: [uses: actions/checkout@v7, uses: kjanat/kprint-check@v3]
 ```
 
-The plugin cache is enabled by default. Its key includes the release repository, dprint version, runner target (including Linux libc), and the
-contents of every root and inherited dprint config. The action warms the plugins after a cache miss so the following
-dprint invocation does not compile them.
+The plugin cache is enabled by default. Its key includes the release repository, kprint version, runner target (including Linux libc), and the
+contents of every root and inherited kprint config. The action warms the plugins after a cache miss so the following
+kprint invocation does not compile them.
 
 Binary caching is disabled by default. Set `cache-binary: true` to opt in. It controls both tool-cache and Actions
 binary-cache reads and writes independently of plugin caching.
@@ -52,7 +52,7 @@ added to `PATH` for later steps.
 - run: kprint fmt
 ```
 
-File annotations are only emitted for the check the action runs itself; a `dprint check` in a later step prints its
+File annotations are only emitted for the check the action runs itself; a `kprint check` in a later step prints its
 regular output without annotations.
 
 ### PR formatting review
@@ -73,17 +73,17 @@ jobs:
 ```
 
 The action probes the installed binary's `check --help`. When JSON unified diffs are supported, it collects
-`dprint check --diff-format unified --json` output from every config root and submits all suggestions together.
+`kprint check --diff-format unified --json` output from every config root and submits all suggestions together.
 Older binaries retain the regular check and annotations; the review is skipped. `--list-different` cannot be used
 with a supported review because it suppresses replacement text.
 
 Suggestions are limited to commentable PR ranges and files unchanged from the checked-out PR head. Insertions
 retain adjacent context; deletions and multi-line replacements preserve exact replacement lines. Conflicting
 config results, line-ending-only changes, and changes involving a missing final newline are not offered as
-inline suggestions. Run `dprint fmt` for the complete result.
+inline suggestions. Run `kprint fmt` for the complete result.
 
 Before posting, the action checks every existing PR review thread, including threads from earlier commits. An
-unresolved, current dprint suggestion suppresses a duplicate only when the file, current line range, and replacement
+unresolved, current kprint suggestion suppresses a duplicate only when the file, current line range, and replacement
 text match. Covered ranges also skip repeated workflow annotations. New or changed suggestions are grouped into
 one review; when every suggestion is covered, no new review is posted. Resolved, outdated, deleted, and unrelated
 review comments do not suppress suggestions.
@@ -147,11 +147,11 @@ The cache key follows `extends` recursively, including string or array values an
 remote configs. Mutable remote configs are fetched before cache selection and refreshed before plugin warmup. When a
 remote configuration graph contains a process plugin or a local-directory template, the action materializes that graph
 in the workspace before warmup and checking. This deliberately treats that remote configuration as locally trusted,
-allowing process plugins that dprint otherwise ignores for remote configurations.
+allowing process plugins that kprint otherwise ignores for remote configurations.
 
 ### Args
 
-To pass additional arguments to `dprint check`, pass them to the `args` input.
+To pass additional arguments to `kprint check`, pass them to the `args` input.
 E.g. to only check changed files:
 
 ```yml
@@ -167,21 +167,21 @@ E.g. to only check changed files:
 | Input            | Default         | Description                                           |
 | ---------------- | --------------- | ----------------------------------------------------- |
 | `kprint-version` | latest          | kprint release tag to install                         |
-| `repository`     | `kjanat/kprint` | GitHub repository containing dprint releases          |
+| `repository`     | `kjanat/kprint` | GitHub repository containing kprint releases          |
 | `token`          | `github.token`  | Used for release metadata and optional PR reviews     |
 | `cache`          | `true`          | Cache the plugin store (`DPRINT_CACHE_DIR`)           |
 | `cache-binary`   | `false`         | Cache the binary via tool-cache and Actions cache     |
-| `install-only`   | `false`         | Install without running `dprint check`                |
+| `install-only`   | `false`         | Install without running `kprint check`                |
 | `config-path`    | auto-discovered | Config path(s), glob(s), or HTTP(S) URL(s)            |
 | `annotations`    | `true`          | Emit annotations for formatting failures              |
 | `review`         | `false`         | Post one PR review with inline formatting suggestions |
-| `args`           |                 | Additional arguments passed to `dprint check`         |
+| `args`           |                 | Additional arguments passed to `kprint check`         |
 
 ## Outputs
 
 | Output             | Description                                          |
 | ------------------ | ---------------------------------------------------- |
-| `version`          | Installed dprint version                             |
+| `version`          | Installed kprint version                             |
 | `location`         | Absolute path to the installed binary                |
 | `cache-hit`        | Whether the binary was restored from cache           |
 | `plugin-cache-hit` | Whether the exact compiled-plugin cache was restored |
