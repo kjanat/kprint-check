@@ -1,22 +1,20 @@
 # yaml-language-server: $schema=https://www.schemastore.org/github-action.json
 ---
-name: "Kprint Check"
-description: "Install Kprint with caching, then check source formatting"
+name: "dprint-check-action"
+description: "Install dprint with caching, then check source formatting"
 author: "kjanat"
 inputs:
   repository:
     description: "GitHub repository containing formatter releases (defaults to kjanat/kprint; kjanat/dprint selects the same source)"
     required: false
     default: "kjanat/kprint"
-  kprint-version:
-    description: "Exact formatter release tag, or latest (the default)"
-    required: false
-    default: ""
   dprint-version:
-    description: "Deprecated alias for kprint-version"
+    description: "Specific kprint version to use
+    example:
+      - "0.70.0"
     required: false
-    default: ""
-    deprecationMessage: "Use kprint-version instead of dprint-version."
+    default: "latest"
+    deprecationMessage: bruv.
   token:
     description: "GitHub token used for release metadata and optional PR reviews"
     required: false
