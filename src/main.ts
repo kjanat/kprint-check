@@ -25,15 +25,10 @@ import {
 	type PreparedConfigRoots,
 	resolveConfigGraph,
 } from "#lib/config";
-import { ACTION_INPUT, ACTION_OUTPUT, ACTION_STATE, ACTION_VALUE, ENVIRONMENT, KPRINT } from "#lib/contracts";
+import { ACTION_INPUT, ACTION_OUTPUT, ACTION_STATE, ACTION_VALUE, KPRINT } from "#lib/contracts";
 import { describeError } from "#lib/error";
 import { installKprint } from "#lib/install";
-import {
-	parseRepository,
-	PLUGIN_CACHE_ENVIRONMENT,
-	type ReleaseRepository,
-	resolvePluginCacheDirectory,
-} from "#lib/repository";
+import { parseRepository, type ReleaseRepository, resolvePluginCacheDirectory } from "#lib/repository";
 import { postFormattingReview } from "#lib/review";
 import type { ExistingSuggestion } from "#lib/review-threads";
 import type { FormattingDiff } from "#lib/suggestions";
@@ -107,9 +102,6 @@ export const run = async (): Promise<void> => {
 		const annotationsEnabled = getInput(ACTION_INPUT.annotations) !== ACTION_VALUE.false;
 		const reviewEnabled = getInput(ACTION_INPUT.review) === ACTION_VALUE.true;
 		const debugEnabled = isDebug();
-		const { root: cacheRoot, directory: cacheDir } = resolvePluginCacheDirectory(repository, env);
-		exportVariable(PLUGIN_CACHE_ENVIRONMENT.root, cacheRoot);
-		exportVariable(PLUGIN_CACHE_ENVIRONMENT.path, cacheDir);
 		debug(
 			`Inputs: ${ACTION_INPUT.repository}=${repository.name}; ${ACTION_INPUT.kprintVersion}=${versionInput}; ${ACTION_INPUT.token}=${
 				token === "" ? "not provided" : "provided"
@@ -119,22 +111,25 @@ export const run = async (): Promise<void> => {
 				additionalArgs === "" ? "none" : "provided"
 			}`,
 		);
-		debug(`Plugin cache directory: ${cacheDir}`);
-		exportVariable(ENVIRONMENT.dprintCacheDirectory, cacheDir);
 		setOutput(ACTION_OUTPUT.pluginCacheHit, false);
 		setOutput(ACTION_OUTPUT.pluginCacheKey, "");
 
-		const { version, location, platformKey } = await installKprint(
+		const { version, location, platformKey, releaseTag } = await installKprint(
 			versionInput,
 			binaryCacheEnabled,
 			token,
 			repository,
 		);
+		const isKprint = /^kprint(?:\.exe)?$/iu.test(basename(location));
+		const { root: cacheRoot, directory: cacheDir, settings } = resolvePluginCacheDirectory(repository, env, releaseTag);
+		exportVariable(settings.root, cacheRoot);
+		exportVariable(settings.path, cacheDir);
+		exportVariable(settings.variable, cacheDir);
+		debug(`Plugin cache directory: ${cacheDir}`);
 		const cacheAvailable = cacheEnabled && isCacheAvailable();
 		let config: ConfigGraph | undefined;
 		let configRoots: readonly string[] = [];
 		if (!installOnly || cacheAvailable) {
-			const isKprint = /^kprint(?:\.exe)?$/iu.test(basename(location));
 			configRoots = await findConfigFiles(configPathInput || undefined, isKprint);
 			if (configPathInput !== "" && configRoots.length === 0) {
 				throw new Error("config-path did not match any kprint configuration");

@@ -1,9 +1,19 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
 
+import { ENVIRONMENT } from "#lib/contracts";
+
 export const PLUGIN_CACHE_ENVIRONMENT = {
-	root: "DPRINT_ACTION_CACHE_ROOT",
-	path: "DPRINT_ACTION_CACHE_PATH",
+	kprint: {
+		variable: ENVIRONMENT.kprintCacheDirectory,
+		root: "KPRINT_ACTION_CACHE_ROOT",
+		path: "KPRINT_ACTION_CACHE_PATH",
+	},
+	dprint: {
+		variable: ENVIRONMENT.dprintCacheDirectory,
+		root: "DPRINT_ACTION_CACHE_ROOT",
+		path: "DPRINT_ACTION_CACHE_PATH",
+	},
 } as const;
 
 /** GitHub release source and its unambiguous filesystem/cache namespace. */
@@ -28,11 +38,21 @@ export function parseRepository(input = KPRINT_REPOSITORY): ReleaseRepository {
 export function resolvePluginCacheDirectory(
 	repository: ReleaseRepository,
 	environment: Readonly<Record<string, string | undefined>>,
-): { root: string; directory: string } {
-	const configured = environment["DPRINT_CACHE_DIR"];
-	const inheritedRoot = configured !== undefined && configured === environment[PLUGIN_CACHE_ENVIRONMENT.path]
-		? environment[PLUGIN_CACHE_ENVIRONMENT.root]
+	releaseTag: string,
+) {
+	const tag = releaseTag.startsWith("v") ? releaseTag.slice(1) : releaseTag;
+	const [major, minor] = tag.split(".");
+	// kprint 0.61.0 introduced KPRINT_CACHE_DIR. Older releases only read DPRINT_CACHE_DIR.
+	const profile = repository.name === KPRINT_REPOSITORY && !(major === "0" && Number(minor) < 61)
+		? "kprint"
+		: "dprint";
+	const settings = PLUGIN_CACHE_ENVIRONMENT[profile];
+	const source = environment[settings.variable]?.trim() ? settings : PLUGIN_CACHE_ENVIRONMENT.dprint;
+	const value = environment[source.variable];
+	const configured = value?.trim() ? value : undefined;
+	const inheritedRoot = configured !== undefined && configured === environment[source.path]
+		? environment[source.root]
 		: undefined;
-	const root = inheritedRoot ?? configured ?? join(homedir(), ".cache", repository.cachePrefix);
-	return { root, directory: join(root, repository.cacheKey) };
+	const root = inheritedRoot ?? configured ?? join(homedir(), ".cache", profile);
+	return { root, directory: join(root, repository.cacheKey), settings };
 }

@@ -16,7 +16,7 @@ jobs:
     permissions: { contents: read }
     steps:
       - uses: actions/checkout@v7
-      - uses: kjanat/kprint-check@v3
+      - uses: kjanat/kprint-check@v4
 ```
 
 The plugin cache is enabled by default. Its key includes the release repository, kprint version, runner target (including Linux libc), and the
@@ -29,19 +29,21 @@ binary-cache reads and writes independently of plugin caching.
 To disable only plugin caching:
 
 ```yml
-- uses: kjanat/kprint-check@v3
+- uses: kjanat/kprint-check@v4
   with: { cache: false }
 ```
 
 To cache the binary while disabling plugin caching:
 
 ```yml
-- uses: kjanat/kprint-check@v3
+- uses: kjanat/kprint-check@v4
   with: { cache: false, cache-binary: true }
 ```
 
 GitHub Enterprise Server does not provide the cache service this action uses.
 On GHES the action installs kprint without caching.
+
+kprint 0.61.0 and newer use `KPRINT_CACHE_DIR`. Older releases use `DPRINT_CACHE_DIR`.
 
 ### Install only
 
@@ -49,7 +51,7 @@ Set `install-only` to `true` to install kprint and populate its caches without c
 added to `PATH` for later steps.
 
 ```yml
-- uses: kjanat/kprint-check@v3
+- uses: kjanat/kprint-check@v4
   with: { install-only: true }
 - run: kprint fmt
 ```
@@ -70,7 +72,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: { ref: "${{ github.event.pull_request.head.sha }}" }
-      - uses: kjanat/kprint-check@v3
+      - uses: kjanat/kprint-check@v4
         with: { review: true }
 ```
 
@@ -98,7 +100,7 @@ posted for clean checks, non-PR events, or `install-only: true`.
 The action installs the latest stable release from `kjanat/kprint` by default. To pin a release:
 
 ```yml
-- uses: kjanat/kprint-check@v3
+- uses: kjanat/kprint-check@v4
   with: { kprint-version: "0.70.0" }
 ```
 
@@ -116,7 +118,7 @@ By default, kprint discovers the configuration in your checkout.
 URL:
 
 ```yml
-- uses: kjanat/kprint-check@v3
+- uses: kjanat/kprint-check@v4
   with: { config-path: https://raw.githubusercontent.com/example/configs/HEAD/dprint.json }
 ```
 
@@ -124,7 +126,7 @@ To check multiple explicit configurations, separate paths, globs, or URLs with l
 resolved configuration is checked separately:
 
 ```yml
-- uses: kjanat/kprint-check@v3
+- uses: kjanat/kprint-check@v4
   with:
     config-path: |
       https://raw.githubusercontent.com/example1/configs/HEAD/dprint.json
@@ -139,7 +141,7 @@ location. kprint applies its normal restrictions on remote configs.
 Pass extra `kprint check` flags in `args`:
 
 ```yml
-- uses: kjanat/kprint-check@v3
+- uses: kjanat/kprint-check@v4
   with: { args: "--excludes generated/**" }
 ```
 
@@ -150,7 +152,7 @@ Pass extra `kprint check` flags in `args`:
 | `kprint-version` | latest          | kprint release tag to install                         |
 | `repository`     | `kjanat/kprint` | GitHub repository containing kprint releases          |
 | `token`          | `github.token`  | Used for release metadata and optional PR reviews     |
-| `cache`          | `true`          | Cache the plugin store (`DPRINT_CACHE_DIR`)           |
+| `cache`          | `true`          | Cache the plugin store (`KPRINT_CACHE_DIR`)           |
 | `cache-binary`   | `false`         | Cache the binary via tool-cache and Actions cache     |
 | `install-only`   | `false`         | Install without running `kprint check`                |
 | `config-path`    | auto-discovered | Config path(s), glob(s), or HTTP(S) URL(s)            |
@@ -193,7 +195,7 @@ or to do the following before checking out the repo:
     git config --global core.eol lf
 
 # or use our re-useable action to do this for you:
-- uses: kjanat/kprint-check/actions/git-lf@v3
+- uses: kjanat/kprint-check/actions/git-lf@v4
 
 - uses: actions/checkout@v7
 ```

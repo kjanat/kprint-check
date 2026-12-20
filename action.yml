@@ -24,7 +24,7 @@ inputs:
     required: false
     default: "${{ github.token }}"
   cache:
-    description: "Cache the kprint plugin store (DPRINT_CACHE_DIR)"
+    description: "Cache the kprint plugin store (KPRINT_CACHE_DIR)"
     required: false
     default: "true"
   cache-binary:

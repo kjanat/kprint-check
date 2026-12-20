@@ -35,32 +35,44 @@ describe("release repository", () => {
 
 	test("uses separate default cache roots for kprint and upstream dprint", () => {
 		assert.strictEqual(
-			resolvePluginCacheDirectory(parseRepository(), {}).directory,
+			resolvePluginCacheDirectory(parseRepository(), {}, "0.70.0").directory,
 			join(homedir(), ".cache", "kprint", "kjanat_kprint"),
 		);
 		assert.strictEqual(
-			resolvePluginCacheDirectory(parseRepository("dprint/dprint"), {}).directory,
+			resolvePluginCacheDirectory(parseRepository("dprint/dprint"), {}, "0.56.1").directory,
 			join(homedir(), ".cache", "dprint", "dprint_dprint"),
 		);
 	});
 
+	test("prefers KPRINT_CACHE_DIR for kprint and keeps the dprint fallback", () => {
+		const primary = join(import.meta.dirname, "primary");
+		const legacy = join(import.meta.dirname, "legacy");
+		const env = { KPRINT_CACHE_DIR: primary, DPRINT_CACHE_DIR: legacy };
+		const kprint = parseRepository();
+		const dprint = parseRepository("dprint/dprint");
+		assert.equal(resolvePluginCacheDirectory(kprint, env, "0.61.0").directory, join(primary, "kjanat_kprint"));
+		assert.equal(resolvePluginCacheDirectory(kprint, env, "0.60.6-kjanat").settings.variable, "DPRINT_CACHE_DIR");
+		assert.equal(resolvePluginCacheDirectory(dprint, env, "0.56.1").directory, join(legacy, "dprint_dprint"));
+		assert.equal(resolvePluginCacheDirectory(kprint, { ...env, KPRINT_CACHE_DIR: " " }, "0.70.0").root, legacy);
+	});
+
 	test("isolates sequential invocations without nesting and respects a changed cache root", () => {
 		const root = join(import.meta.dirname, "cache");
-		const fork = resolvePluginCacheDirectory(parseRepository(), { DPRINT_CACHE_DIR: root });
+		const fork = resolvePluginCacheDirectory(parseRepository(), { DPRINT_CACHE_DIR: root }, "0.60.6-kjanat");
 		const inherited = {
 			DPRINT_CACHE_DIR: fork.directory,
-			[PLUGIN_CACHE_ENVIRONMENT.root]: fork.root,
-			[PLUGIN_CACHE_ENVIRONMENT.path]: fork.directory,
+			[PLUGIN_CACHE_ENVIRONMENT.dprint.root]: fork.root,
+			[PLUGIN_CACHE_ENVIRONMENT.dprint.path]: fork.directory,
 		};
-		assert.deepStrictEqual(resolvePluginCacheDirectory(parseRepository(), inherited), fork);
-		const upstream = resolvePluginCacheDirectory(parseRepository("dprint/dprint"), inherited);
+		assert.deepStrictEqual(resolvePluginCacheDirectory(parseRepository(), inherited, "0.60.6-kjanat"), fork);
+		const upstream = resolvePluginCacheDirectory(parseRepository("dprint/dprint"), inherited, "0.56.1");
 		assert.strictEqual(upstream.root, root);
 		assert.strictEqual(upstream.directory, join(root, "dprint_dprint"));
 		assert.notStrictEqual(upstream.directory, fork.directory);
 		const changed = resolvePluginCacheDirectory(parseRepository(), {
 			...inherited,
 			DPRINT_CACHE_DIR: join(root, "custom"),
-		});
+		}, "0.70.0");
 		assert.strictEqual(changed.directory, join(root, "custom", "kjanat_kprint"));
 	});
 });
