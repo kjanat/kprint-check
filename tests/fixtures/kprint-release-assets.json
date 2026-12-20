@@ -1,0 +1,134 @@
+{
+	"repository": "kjanat/kprint",
+	"releases": [
+		{
+			"tags": [
+				"0.70.0",
+				"0.69.0",
+				"0.68.0",
+				"0.67.0",
+				"0.66.0",
+				"0.65.0",
+				"0.64.1",
+				"0.64.0",
+				"0.63.0"
+			],
+			"assets": [
+				"SHASUMS256.txt",
+				"kprint-aarch64-apple-darwin.zip",
+				"kprint-aarch64-linux-android.zip",
+				"kprint-aarch64-pc-windows-msvc.zip",
+				"kprint-aarch64-unknown-linux-gnu.zip",
+				"kprint-aarch64-unknown-linux-musl.zip",
+				"kprint-loongarch64-unknown-linux-gnu.zip",
+				"kprint-loongarch64-unknown-linux-musl.zip",
+				"kprint-powerpc64le-unknown-linux-gnu.zip",
+				"kprint-powerpc64le-unknown-linux-musl.zip",
+				"kprint-riscv64gc-unknown-linux-gnu.zip",
+				"kprint-x86_64-apple-darwin.zip",
+				"kprint-x86_64-linux-android.zip",
+				"kprint-x86_64-pc-windows-msvc.zip",
+				"kprint-x86_64-unknown-freebsd.zip",
+				"kprint-x86_64-unknown-linux-gnu.zip",
+				"kprint-x86_64-unknown-linux-musl.zip"
+			]
+		},
+		{
+			"tags": [
+				"0.62.0",
+				"0.61.0",
+				"0.60.6-kjanat"
+			],
+			"assets": [
+				"SHASUMS256.txt",
+				"dprint-aarch64-apple-darwin.zip",
+				"dprint-aarch64-linux-android.zip",
+				"dprint-aarch64-pc-windows-msvc.zip",
+				"dprint-aarch64-unknown-linux-gnu.zip",
+				"dprint-aarch64-unknown-linux-musl.zip",
+				"dprint-loongarch64-unknown-linux-gnu.zip",
+				"dprint-loongarch64-unknown-linux-musl.zip",
+				"dprint-powerpc64le-unknown-linux-gnu.zip",
+				"dprint-powerpc64le-unknown-linux-musl.zip",
+				"dprint-riscv64gc-unknown-linux-gnu.zip",
+				"dprint-x86_64-apple-darwin.zip",
+				"dprint-x86_64-linux-android.zip",
+				"dprint-x86_64-pc-windows-msvc.zip",
+				"dprint-x86_64-unknown-freebsd.zip",
+				"dprint-x86_64-unknown-linux-gnu.zip",
+				"dprint-x86_64-unknown-linux-musl.zip",
+				"kprint-aarch64-apple-darwin.zip",
+				"kprint-aarch64-linux-android.zip",
+				"kprint-aarch64-pc-windows-msvc.zip",
+				"kprint-aarch64-unknown-linux-gnu.zip",
+				"kprint-aarch64-unknown-linux-musl.zip",
+				"kprint-loongarch64-unknown-linux-gnu.zip",
+				"kprint-loongarch64-unknown-linux-musl.zip",
+				"kprint-powerpc64le-unknown-linux-gnu.zip",
+				"kprint-powerpc64le-unknown-linux-musl.zip",
+				"kprint-riscv64gc-unknown-linux-gnu.zip",
+				"kprint-x86_64-apple-darwin.zip",
+				"kprint-x86_64-linux-android.zip",
+				"kprint-x86_64-pc-windows-msvc.zip",
+				"kprint-x86_64-unknown-freebsd.zip",
+				"kprint-x86_64-unknown-linux-gnu.zip",
+				"kprint-x86_64-unknown-linux-musl.zip"
+			]
+		},
+		{
+			"tags": [
+				"0.60.5-kjanat",
+				"0.60.4-kjanat",
+				"0.60.3-kjanat",
+				"0.60.2-kjanat",
+				"0.60.1-kjanat",
+				"0.60.0-kjanat",
+				"0.59.0-kjanat"
+			],
+			"assets": [
+				"SHASUMS256.txt",
+				"dprint-aarch64-apple-darwin.zip",
+				"dprint-aarch64-linux-android.zip",
+				"dprint-aarch64-pc-windows-msvc.zip",
+				"dprint-aarch64-unknown-linux-gnu.zip",
+				"dprint-aarch64-unknown-linux-musl.zip",
+				"dprint-loongarch64-unknown-linux-gnu.zip",
+				"dprint-loongarch64-unknown-linux-musl.zip",
+				"dprint-powerpc64le-unknown-linux-gnu.zip",
+				"dprint-powerpc64le-unknown-linux-musl.zip",
+				"dprint-riscv64gc-unknown-linux-gnu.zip",
+				"dprint-x86_64-apple-darwin.zip",
+				"dprint-x86_64-linux-android.zip",
+				"dprint-x86_64-pc-windows-msvc.zip",
+				"dprint-x86_64-unknown-freebsd.zip",
+				"dprint-x86_64-unknown-linux-gnu.zip",
+				"dprint-x86_64-unknown-linux-musl.zip"
+			]
+		},
+		{
+			"tags": [
+				"0.58.0-kjanat",
+				"0.57.5-kjanat"
+			],
+			"assets": [
+				"SHASUMS256.txt",
+				"dprint-aarch64-apple-darwin.zip",
+				"dprint-aarch64-linux-android.zip",
+				"dprint-aarch64-pc-windows-msvc.zip",
+				"dprint-aarch64-unknown-linux-gnu.zip",
+				"dprint-aarch64-unknown-linux-musl.zip",
+				"dprint-loongarch64-unknown-linux-gnu.zip",
+				"dprint-loongarch64-unknown-linux-musl.zip",
+				"dprint-powerpc64le-unknown-linux-gnu.zip",
+				"dprint-powerpc64le-unknown-linux-musl.zip",
+				"dprint-riscv64gc-unknown-linux-gnu.zip",
+				"dprint-x86_64-apple-darwin.zip",
+				"dprint-x86_64-linux-android.zip",
+				"dprint-x86_64-pc-windows-msvc-installer.exe",
+				"dprint-x86_64-pc-windows-msvc.zip",
+				"dprint-x86_64-unknown-linux-gnu.zip",
+				"dprint-x86_64-unknown-linux-musl.zip"
+			]
+		}
+	]
+}

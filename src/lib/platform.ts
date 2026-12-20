@@ -35,6 +35,7 @@ const platformNames = (os: string, libc?: Libc): string[] => {
 	if (os === RUNTIME_OS.windows) return ["pc-windows-msvc"];
 	if (os === RUNTIME_OS.macos) return ["apple-darwin"];
 	if (os === RUNTIME_OS.android) return ["linux-android"];
+	if (os === RUNTIME_OS.freebsd) return ["unknown-freebsd"];
 	if (os === RUNTIME_OS.linux && libc !== undefined) return [`unknown-linux-${libc}`];
 	return [];
 };

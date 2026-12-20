@@ -76,6 +76,7 @@ export const DPRINT = {
 
 export const RUNTIME_OS = {
 	android: "android",
+	freebsd: "freebsd",
 	linux: "linux",
 	macos: "darwin",
 	windows: "win32",

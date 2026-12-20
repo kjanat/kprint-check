@@ -122,10 +122,10 @@ describe("selectReleaseAsset", () => {
 	});
 
 	test("reports attempted and published assets when no match exists", async () => {
-		const target = await resolveRuntimePlatform({ os: "freebsd", cpu: "x64" });
+		const target = await resolveRuntimePlatform({ os: "sunos", cpu: "x64" });
 		const published = releaseAssets.filter(asset => asset.name.endsWith(".zip")).map(asset => asset.name).sort();
 		assert.throws(() => selectReleaseAsset(releaseAssets, target), {
-			message: `No dprint release asset matches freebsd-x64. Tried: none. Published ZIPs: ${published.join(", ")}`,
+			message: `No dprint release asset matches sunos-x64. Tried: none. Published ZIPs: ${published.join(", ")}`,
 		});
 	});
 });
