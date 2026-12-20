@@ -67,6 +67,10 @@ export const resolveRelease = async (
 		: `${releasesUrl}/tags/${encodeURIComponent(requested)}`;
 	const headers = githubApiHeaders(token);
 	let response = await http.getJson<unknown>(endpoint, headers);
+	const exact = input.trim();
+	if (response.statusCode === 404 && requested !== undefined && requested !== exact) {
+		response = await http.getJson<unknown>(`${releasesUrl}/tags/${encodeURIComponent(exact)}`, headers);
+	}
 	if (
 		response.statusCode === 404 && requested !== undefined && repository.name === KPRINT_REPOSITORY
 		&& /^\d+\.\d+\.\d+$/u.test(requested)

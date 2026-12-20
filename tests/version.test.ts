@@ -98,7 +98,6 @@ test("uses the historical kprint tag only after an exact bare tag returns 404", 
 		const { repository, input, status, expected } of [
 			{ repository: "kjanat/kprint", input: "0.58.0", status: 404, expected: ["0.58.0", "0.58.0-kjanat"] },
 			{ repository: "kjanat/kprint", input: "v0.70.0", status: 200, expected: ["0.70.0"] },
-			{ repository: "kjanat/kprint", input: "v0.58.0", status: 404, expected: ["0.58.0", "0.58.0-kjanat"] },
 			{ repository: "kjanat/kprint", input: "0.58.0-kjanat", status: 404, expected: ["0.58.0-kjanat"] },
 			{ repository: "kjanat/kprint", input: "0.58.0", status: 403, expected: ["0.58.0"] },
 			{ repository: "dprint/dprint", input: "0.58.0", status: 404, expected: ["0.58.0"] },
@@ -117,5 +116,31 @@ test("uses the historical kprint tag only after an exact bare tag returns 404", 
 		if (status === 200 || expected.length === 2) assert.equal((await result).tag_name, expected.at(-1));
 		else await assert.rejects(result);
 		assert.deepStrictEqual(tags, expected);
+	}
+});
+
+test("tries the unprefixed version before the exact v tag and only retries on 404", async () => {
+	for (
+		const { statuses, expected } of [
+			{ statuses: [200], expected: ["0.58.0"] },
+			{ statuses: [404, 200], expected: ["0.58.0", "v0.58.0"] },
+			{ statuses: [404, 404, 200], expected: ["0.58.0", "v0.58.0", "0.58.0-kjanat"] },
+			{ statuses: [403], expected: ["0.58.0"] },
+			{ statuses: [404, 403], expected: ["0.58.0", "v0.58.0"] },
+		]
+	) {
+		const tags: string[] = [];
+		const client = {
+			getJson: async <T>(url: string) => {
+				const statusCode = statuses[tags.length] ?? 500;
+				const tag = decodeURIComponent(url.split("/").at(-1) ?? "");
+				tags.push(tag);
+				return { statusCode, result: statusCode === 200 ? { ...release, tag_name: tag } as T : null };
+			},
+		};
+		const result = resolveRelease("v0.58.0", "", client);
+		if (statuses.at(-1) === 200) assert.equal((await result).tag_name, expected.at(-1));
+		else await assert.rejects(result);
+		assert.deepEqual(tags, expected);
 	}
 });
