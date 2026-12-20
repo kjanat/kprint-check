@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://www.schemastore.org/github-action.json
 ---
-name: "Kprint Check"
-description: "Install Kprint with caching, then check source formatting"
+name: "kprint check"
+description: "Install kprint with caching, then check source formatting"
 author: "kjanat"
 inputs:
   repository:

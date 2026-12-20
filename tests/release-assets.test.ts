@@ -68,7 +68,7 @@ test("selects every historical dprint release ZIP", async () => {
 	assert.deepStrictEqual(failures, []);
 });
 
-test("selects an exact target across the published Kprint asset naming eras", async () => {
+test("selects an exact target across the published kprint asset naming eras", async () => {
 	for (const { tags, assets: names } of kprintHistory.releases) {
 		const assets: ReleaseAsset[] = names.map(name => ({
 			name,

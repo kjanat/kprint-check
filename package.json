@@ -2,7 +2,7 @@
 	"name": "kprint-check-action",
 	"version": "3.2.0",
 	"private": true,
-	"description": "GitHub Action to install Kprint with caching and check formatting",
+	"description": "GitHub Action to install kprint with caching and check formatting",
 	"type": "module",
 	"imports": {
 		"#*": "./src/*.ts",

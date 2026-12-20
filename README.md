@@ -1,6 +1,6 @@
-# Kprint Check
+# kprint check
 
-This action installs Kprint, caches its plugins, then runs `kprint check`. Binary caching is optional.
+This action installs kprint, caches its plugins, then runs `kprint check`. Binary caching is optional.
 Formatting failures are emitted as GitHub file annotations while retaining the formatter's diff in the job log.
 Set `annotations` to `false` to retain only the job-log output.
 
@@ -43,7 +43,7 @@ On GHES the action installs the formatter without caching.
 
 ### Install only
 
-Set `install-only` to `true` to install Kprint and populate its caches without checking formatting. The installed binary is
+Set `install-only` to `true` to install kprint and populate its caches without checking formatting. The installed binary is
 added to `PATH` for later steps.
 
 ```yml
@@ -105,7 +105,7 @@ scoped to that repository. The legacy name `kjanat/dprint` resolves to `kjanat/k
 `kprint-version` accepts an exact release tag, including fork and prerelease tags, without rewriting it. `latest`
 selects the repository's latest stable release. `dprint-version` is a deprecated alias; if both inputs are set, `kprint-version` wins.
 
-By default, the action discovers the latest Kprint release and selects the published ZIP matching the runner. To use a
+By default, the action discovers the latest kprint release and selects the published ZIP matching the runner. To use a
 specific release:
 
 ```yml
