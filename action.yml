@@ -9,7 +9,7 @@ inputs:
     required: false
     default: "kjanat/kprint"
   dprint-version:
-    description: "Specific kprint version to use
+    description: Specific kprint version to use
     example:
       - "0.70.0"
     required: false
