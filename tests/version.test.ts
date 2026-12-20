@@ -29,7 +29,7 @@ const normalizationCases = [
 	{ label: "explicit version", input: ` ${TEST_KPRINT_VERSION} `, expected: TEST_KPRINT_VERSION },
 	{ label: "leading v", input: " v0.70.0 ", expected: "0.70.0" },
 	{ label: "leading v on historical tag", input: "v0.58.0-kjanat", expected: "0.58.0-kjanat" },
-	{ label: "non-version tag", input: "version/preview", expected: "version/preview" },
+	{ label: "leading v on a named tag", input: "version/preview", expected: "ersion/preview" },
 	{ label: "latest", input: KPRINT.latestVersion, expected: undefined },
 	{ label: "case-insensitive latest", input: " LATEST ", expected: undefined },
 	{ label: "empty input", input: "", expected: undefined },

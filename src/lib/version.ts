@@ -36,8 +36,7 @@ export const specifiedVersion = (
 ): string | undefined => {
 	const requested = input.trim();
 	if (requested === "" || requested.toLowerCase() === KPRINT.latestVersion) return undefined;
-	const firstDigit = requested.charAt(1);
-	return repository.name === KPRINT_REPOSITORY && requested.startsWith("v") && firstDigit >= "0" && firstDigit <= "9"
+	return repository.name === KPRINT_REPOSITORY && requested.startsWith("v")
 		? requested.slice(1)
 		: requested;
 };
