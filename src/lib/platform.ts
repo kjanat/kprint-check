@@ -69,9 +69,9 @@ export const selectReleaseAsset = (assets: readonly ReleaseAsset[], target: Runt
 	if (asset !== undefined) return asset;
 
 	const published = assets.filter(candidate => candidate.name.endsWith(".zip")).map(candidate => candidate.name).sort();
+	const tried = candidates.join(", ") || "none";
+	const available = published.join(", ") || "none";
 	throw new Error(
-		`No kprint release ZIP matches ${target.os}-${target.cpu}. Tried: ${candidates.join(", ") || "none"}. Published ZIPs: ${
-			published.join(", ") || "none"
-		}`,
+		`No kprint release ZIP matches ${target.os}-${target.cpu}. Tried: ${tried}. Published ZIPs: ${available}`,
 	);
 };

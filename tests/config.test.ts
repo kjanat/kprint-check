@@ -77,9 +77,26 @@ describe("findConfigFiles", () => {
 			await writeFile(join(root, name), name.endsWith(".toml") ? "plugins = []" : "{}");
 		}
 		for (const name of names) {
-			assert.strictEqual((await findConfigFiles())[0], join(root, name));
+			assert.strictEqual((await findConfigFiles(undefined, false))[0], join(root, name));
 			await rm(join(root, name));
 		}
+	});
+
+	test("finds kprint and .config files while keeping upstream dprint discovery separate", async () => {
+		const root = await workspace();
+		const kprintConfig = join(root, "kprint.toml");
+		const dprintConfig = join(root, "dprint.json");
+		const dotConfig = join(root, ".config", "kprint.toml");
+		await mkdir(dirname(dotConfig));
+		await writeFile(dotConfig, "plugins = []");
+		await writeFile(kprintConfig, "plugins = []");
+		await writeFile(dprintConfig, "{}");
+		assert.deepEqual(await findConfigFiles(), [kprintConfig]);
+		assert.deepEqual(await findConfigFiles(undefined, false), [dprintConfig]);
+		await rm(kprintConfig);
+		assert.deepEqual(await findConfigFiles(), [dprintConfig]);
+		await rm(dprintConfig);
+		assert.deepEqual(await findConfigFiles(), [dotConfig]);
 	});
 
 	test("resolves a custom config path from the workspace", async () => {

@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { glob, readFile, rm, writeFile } from "node:fs/promises";
-import { dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { cwd, env } from "node:process";
 import { fileURLToPath, URL } from "node:url";
 
@@ -9,13 +9,33 @@ import { requestWithRetry, type RetryTransportOptions } from "#lib/http";
 import { parseRepository, type ReleaseRepository } from "#lib/repository";
 import { parseTomlConfig } from "#lib/toml";
 
-const CONFIG_NAMES = [
+const DPRINT_CONFIG_NAMES = [
 	"dprint.json",
 	"dprint.jsonc",
 	".dprint.json",
 	".dprint.jsonc",
 	"dprint.toml",
 	".dprint.toml",
+] as const;
+const KPRINT_CONFIG_NAMES = [
+	"kprint.toml",
+	".kprint.toml",
+	"kprint.json",
+	"kprint.jsonc",
+	".kprint.json",
+	".kprint.jsonc",
+	"dprint.toml",
+	".dprint.toml",
+	"dprint.json",
+	"dprint.jsonc",
+	".dprint.json",
+	".dprint.jsonc",
+	".config/kprint.toml",
+	".config/kprint.json",
+	".config/kprint.jsonc",
+	".config/dprint.toml",
+	".config/dprint.json",
+	".config/dprint.jsonc",
 ] as const;
 const GENERATED_CONFIG_PREFIX = ".kprint-check-";
 const GENERATED_CONFIG_EXCLUDE = `**/${GENERATED_CONFIG_PREFIX}*.json`;
@@ -126,7 +146,7 @@ const normalizeRoot = (value: string): string => {
 	return resolve(workspacePath(), value);
 };
 
-export const findConfigFiles = async (customPath?: string): Promise<string[]> => {
+export const findConfigFiles = async (customPath?: string, kprint = true): Promise<string[]> => {
 	const workspace = workspacePath();
 	if (customPath !== undefined && customPath.trim() !== "") {
 		const matches: string[] = [];
@@ -138,18 +158,26 @@ export const findConfigFiles = async (customPath?: string): Promise<string[]> =>
 		return [...new Set(matches)];
 	}
 
-	const matches = (await Array.fromAsync(glob(CONFIG_NAMES.map(name => join(workspace, "**", name)), {
+	const configNames = kprint ? KPRINT_CONFIG_NAMES : DPRINT_CONFIG_NAMES;
+	const matches = (await Array.fromAsync(glob(configNames.map(name => join(workspace, "**", name)), {
 		exclude: [join(workspace, "**", "node_modules", "**"), join(workspace, "**", ".git", "**")],
 	}))).sort();
 
-	for (const name of CONFIG_NAMES) {
-		const rootCandidate = join(workspace, name);
-		if (matches.includes(rootCandidate)) {
-			return [rootCandidate, ...matches.filter(match => match !== rootCandidate)];
-		}
+	const configs = new Map<string, { path: string; priority: number }>();
+	for (const path of matches) {
+		const parent = dirname(path);
+		const inDotConfig = kprint && basename(parent) === ".config";
+		const project = inDotConfig ? dirname(parent) : parent;
+		const name = inDotConfig ? ".config/" + basename(path) : basename(path);
+		const priority = configNames.findIndex(candidate => candidate === name);
+		if (priority === -1) continue;
+		const existing = configs.get(project);
+		if (existing === undefined || priority < existing.priority) configs.set(project, { path, priority });
 	}
-
-	return matches;
+	const root = configs.get(workspace);
+	configs.delete(workspace);
+	const nested = [...configs.values()].map(config => config.path);
+	return root === undefined ? nested : [root.path, ...nested];
 };
 
 const configObject = (content: string, source: string): Record<string, unknown> => {

@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://www.schemastore.org/github-action.json
 ---
 name: "kprint check"
-description: "Install kprint with caching, then check source formatting"
+description: "Install kprint and check formatting"
 author: "kjanat"
 inputs:
   repository:
@@ -32,7 +32,7 @@ inputs:
     required: false
     default: "false"
   install-only:
-    description: "Install the kprint and populate its caches without checking files"
+    description: "Install kprint without checking formatting"
     required: false
     default: "false"
   config-path:
@@ -48,14 +48,14 @@ inputs:
     required: false
     default: "false"
   args:
-    description: "Additional arguments to pass to the kprint check"
+    description: "Additional arguments for kprint check"
     required: false
     default: ""
 outputs:
   version:
     description: "Installed kprint version"
   location:
-    description: "Path to the installed kprint"
+    description: "Path to the installed kprint binary"
   cache-hit:
     description: "Whether the kprint binary was restored from cache"
   plugin-cache-hit:

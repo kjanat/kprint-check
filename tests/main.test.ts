@@ -82,11 +82,14 @@ test("main controls plugin and binary cache operations independently", async t =
 	const { run } = await import("#main");
 	await run(); // Drain the entrypoint's automatic invocation before checking each case.
 	for (
-		const [current, legacy, expected] of [["", "", "latest"], ["", "0.62.0", "0.62.0"], ["0.70.0", "", "0.70.0"], [
-			"latest",
-			"0.62.0",
-			"latest",
-		]] as const
+		const [current, legacy, expected] of [
+			["", "", "latest"],
+			["latest", "", "latest"],
+			["", "0.62.0", "0.62.0"],
+			["0.70.0", "", "0.70.0"],
+			["latest", "0.62.0", "0.62.0"],
+			["0.70.0", "0.62.0", "0.70.0"],
+		] as const
 	) {
 		inputs[ACTION_INPUT.kprintVersion] = current;
 		inputs[ACTION_INPUT.dprintVersion] = legacy;

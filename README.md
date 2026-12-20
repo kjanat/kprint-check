@@ -1,12 +1,12 @@
 # kprint check
 
 This action installs kprint, caches its plugins, then runs `kprint check`. Binary caching is optional.
-Formatting failures are emitted as GitHub file annotations while retaining the kprint's diff in the job log.
+Formatting failures are emitted as GitHub file annotations and kprint's diff stays in the job log.
 Set `annotations` to `false` to retain only the job-log output.
 
 ## Usage
 
-1. Checkout your repo.
+1. Check out your repo.
 2. Run the `kjanat/kprint-check` action.
 
 ```yml
@@ -100,18 +100,20 @@ Releases come from `kjanat/kprint` by default. To install upstream dprint:
   with: { repository: dprint/dprint }
 ```
 
-`repository` accepts a GitHub `owner/repo`. Binary and plugin caches, tool-cache entries, and installation paths are
-scoped to that repository. The default kprint plugin cache is under `~/.cache/kprint` and binaries under `~/.kprint`; upstream dprint retains its own cache paths. The legacy name `kjanat/dprint` resolves to `kjanat/kprint`. The repository must publish compatible kprint or historical dprint ZIP assets and SHA-256 digests or `SHASUMS256.txt`.
-`kprint-version` accepts an exact release tag, including fork and prerelease tags, without rewriting it. `latest`
-selects the repository's latest stable release. For kprint, a bare version such as `0.58.0` tries the exact tag first, then the historical `0.58.0-kjanat` tag if the exact tag does not exist. `dprint-version` is a deprecated alias; if both inputs are set, `kprint-version` wins.
-
-By default, the action discovers the latest kprint release and selects the published ZIP matching the runner. To use a
-specific release:
+By default, the action installs the latest stable kprint release for the runner. To pin a release,
+set `kprint-version`:
 
 ```yml
 - uses: kjanat/kprint-check@v3
-  with: { kprint-version: 0.58.0-kjanat }
+  with: { kprint-version: "0.58.0" }
 ```
+
+The action tries the exact tag first. For kprint, if a bare version such as `0.58.0` has no matching tag,
+it tries `0.58.0-kjanat`. Use `kprint-version` for new workflows. Existing `dprint-version` pins still
+work while `kprint-version` is at its default; an exact `kprint-version` takes precedence.
+
+The legacy repository name `kjanat/dprint` resolves to `kjanat/kprint`. Caches are separated by release
+repository. By default, kprint uses `~/.cache/kprint` for plugins and `~/.kprint` for binaries.
 
 Downloads are verified with the asset's SHA-256 digest. For older releases without asset digests, the action discovers
 and uses the release's `SHASUMS256.txt` asset. Releases without either are rejected before downloading the binary; in
@@ -119,9 +121,9 @@ dprint's published release history, this means versions before `0.14.0` cannot b
 
 ### Config path
 
-Configuration discovery checks `dprint.json`, `dprint.jsonc`, `.dprint.json`, `.dprint.jsonc`, `dprint.toml`, and
-`.dprint.toml`, in that root-config priority order. TOML configurations support inherited local and remote configs,
-including mixed JSON/TOML graphs. An existing `DPRINT_CACHE_DIR` is used as the cache root with a subdirectory per
+When the installed binary is kprint, the action looks for kprint TOML and JSON(C) configs first,
+then dprint-named configs. It also looks in a project’s `.config/` directory. When the installed binary is dprint,
+it looks for dprint-named configs. An existing `DPRINT_CACHE_DIR` sets the cache root, with a subdirectory per
 release repository.
 
 `config-path` also accepts a local path, glob, or remote HTTP(S)

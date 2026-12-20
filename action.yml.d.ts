@@ -11,7 +11,7 @@ type JavaScriptActionOutput = Readonly<{
 
 declare const action: Readonly<{
 	name: "kprint check";
-	description: "Install kprint with caching, then check source formatting";
+	description: "Install kprint and check formatting";
 	author: "kjanat";
 	inputs: Readonly<{
 		repository: ActionInput<"kjanat/kprint">;

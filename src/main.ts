@@ -1,5 +1,5 @@
 import { rm } from "node:fs/promises";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { env } from "node:process";
 
 import {
@@ -92,8 +92,10 @@ const restorePluginCache = async (
 export const run = async (): Promise<void> => {
 	let preparedConfig: PreparedConfigRoots | undefined;
 	try {
-		const versionInput = getInput(ACTION_INPUT.kprintVersion) || getInput(ACTION_INPUT.dprintVersion)
-			|| DPRINT.latestVersion;
+		const kprintVersion = getInput(ACTION_INPUT.kprintVersion);
+		const versionInput = kprintVersion !== "" && kprintVersion.toLowerCase() !== DPRINT.latestVersion
+			? kprintVersion
+			: getInput(ACTION_INPUT.dprintVersion) || DPRINT.latestVersion;
 		const repository = parseRepository(getInput(ACTION_INPUT.repository));
 		const token = getInput(ACTION_INPUT.token);
 		if (token !== "") setSecret(token);
@@ -131,7 +133,8 @@ export const run = async (): Promise<void> => {
 		const cacheAvailable = cacheEnabled && isCacheAvailable();
 		let config: ConfigGraph | undefined;
 		if (!installOnly || cacheAvailable) {
-			const configRoots = await findConfigFiles(configPathInput || undefined);
+			const isKprint = /^kprint(?:\.exe)?$/iu.test(basename(location));
+			const configRoots = await findConfigFiles(configPathInput || undefined, isKprint);
 			if (configPathInput !== "" && configRoots.length === 0) {
 				throw new Error("config-path did not match any kprint configuration");
 			}
@@ -162,7 +165,7 @@ export const run = async (): Promise<void> => {
 			const reviewSupported = reviewEnabled && await supportsReviewDiffs(location);
 			if (reviewEnabled && !reviewSupported) {
 				warning(
-					"Formatting review skipped: the installed kprint binary does not advertise JSON unified diffs; using regular check annotations",
+					"Formatting review skipped: the installed binary does not advertise JSON unified diffs; using regular check annotations",
 				);
 			}
 			const checkRoots = configPathInput === "" && preparedConfig?.materialized !== true
